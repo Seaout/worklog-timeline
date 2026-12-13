@@ -101,12 +101,103 @@ input,textarea,select{padding:calc(8px * var(--ui-scale,1));border-radius:calc(7
 .result-panel{padding:calc(12px * var(--ui-scale,1))}
 @media(max-width:700px){.toolbar{gap:calc(5px * var(--ui-scale,1))}.toolbar .search-field{width:calc(150px * var(--ui-scale,1))}.timeline-actions{gap:calc(4px * var(--ui-scale,1))}}
 @media(max-width:700px){.range-controls{border-left:0;padding-left:0}.range-controls input[type=date]{width:123px}}
+.timeline-actions #timeline-view{width:auto}
+.timeline-actions button[aria-pressed=true],#journal-lock[aria-pressed=true]{border-color:var(--cursor);color:var(--cursor)}
+.selection-box{position:fixed;z-index:13;pointer-events:none;border:1px solid var(--cursor);background:color-mix(in srgb,var(--cursor) 18%,transparent)}
+.track-body{background-image:repeating-linear-gradient(to right,var(--grid) 0 1px,transparent 1px var(--day-px));background-size:auto}
+.day-tick[hidden]{display:none}
+:root{--calendar-ink:#243246}
+.date-cell{position:absolute;top:27px;height:31px;pointer-events:none}
+[data-day-type=work]{--date-fill:var(--calendar-work);--date-ink:var(--calendar-work-ink)}
+[data-day-type=rest]{--date-fill:var(--calendar-rest);--date-ink:var(--calendar-rest-ink)}
+[data-day-type=holiday]{--date-fill:var(--calendar-holiday);--date-ink:var(--calendar-holiday-ink)}
+[data-day-type=makeup]{--date-fill:var(--calendar-makeup);--date-ink:var(--calendar-makeup-ink)}
+.date-cell,.calendar-day,.calendar-type:not([data-day-type=default]){background:var(--date-fill)}
+.day-tick[data-day-type],.day-tick[data-day-type].today-label,.day-tick.selected[data-day-type]{color:var(--date-ink)}
+.day-tick[data-day-type].today-label:not(.selected){text-decoration:underline;text-underline-offset:2px}
+.day-tick.selected[data-day-type]{background:var(--date-fill);box-shadow:inset 0 0 0 2px var(--cursor)}
+#cursor-tick.compact{min-width:0;padding:0;box-shadow:none;border-radius:1px}
+#cursor-tick.compact[data-day-type]{box-shadow:inset 1px 0 var(--cursor)}
+#cursor-tick.compact span{display:none}
+.task-bar{border:0;padding:0;min-width:0;box-shadow:none}
+.task-bar{z-index:3}
+.task-bar.linked{box-shadow:inset 0 0 0 2px var(--text)}
+.task-bar.narrow.linked{box-shadow:inset 0 2px var(--text),inset 0 -2px var(--text)}
+.task-selection-outline{position:absolute;z-index:2;height:max(28px,calc(32px * var(--font-scale,1) - 4px));border-radius:6px;box-shadow:0 0 0 3px #000;pointer-events:none}
+.task-bar.dimmed{opacity:.32}
+.task-bar.drag-ghost{border:0!important;box-shadow:inset 0 0 0 2px var(--cursor)}
+.task-bar.drag-ghost.narrow{box-shadow:inset 0 2px var(--cursor),inset 0 -2px var(--cursor)}
+.task-bar-label[hidden]{display:none}
+.task-bar:focus-visible{outline:1px solid var(--cursor);outline-offset:1px}
+.task-bar-label{display:block;padding:0 9px;line-height:max(28px,calc(32px * var(--font-scale,1) - 4px));overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.journal{container:journal / inline-size}
+.journal-head{gap:4px 6px}
+.journal:not(.collapsed) .journal-head{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content}
+#journal-lock{justify-self:start;min-width:0;max-width:100%;padding:3px 6px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.journal-calendar-fallback{display:none}
+@container journal (max-width:340px){
+ .journal-calendar-period{display:none}
+ .journal-calendar-fallback{display:inline}
+}
+@container journal (max-width:250px){
+ .journal:not(.collapsed) .journal-head{grid-template-columns:1fr auto}
+ #journal-toggle{grid-column:2;grid-row:1}
+ #journal-lock{grid-column:1/-1}
+}
+.record-actions,.calendar-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.record-list{display:grid;gap:6px;margin:10px 0;padding:0;list-style:none}
+.record-list button{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+.calendar-selection-box{z-index:35}
+.calendar-dialog{width:min(1100px,100%);max-height:calc(100dvh - 30px)}
+.calendar-layout{display:grid;grid-template-columns:minmax(240px,285px) minmax(0,1fr);gap:18px}
+.calendar-sidebar{min-width:0}
+.calendar-sidebar h3,.calendar-editor h3{font-size:1em;margin:0 0 8px}
+.calendar-sidebar section+section{border-top:1px solid var(--grid);margin-top:12px;padding-top:12px}
+.calendar-sidebar select{width:100%}
+.calendar-sidebar .calendar-row button{white-space:nowrap}
+.calendar-checks fieldset{border:0}
+.calendar-weekdays{border:0;padding:0;margin:10px 0 0;min-width:0}
+.calendar-weekdays legend{padding:0}
+.weekday-options{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.weekday-options label{text-align:center}
+.weekday-options input{display:block;margin:0 auto 3px}
+.period-dates,.calendar-range{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.period-dates label{flex:1 1 9em}
+.calendar-range label{display:grid;gap:4px}
+.calendar-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0}
+.calendar-tools button,.calendar-range button{padding:5px 8px}
+.calendar-tools button:disabled{opacity:.65;cursor:default}
+.calendar-day[data-day-type],.calendar-type:not([data-day-type=default]){color:var(--date-ink,var(--calendar-ink))}
+.calendar-colors{display:flex;gap:5px 12px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--grid);border-radius:7px}
+.calendar-colors label{display:inline-flex;align-items:center;gap:5px}
+.calendar-colors input{width:30px;height:26px;padding:1px;cursor:pointer}
+.shortcut-guide dl{margin:0}
+.shortcut-guide dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--grid)}
+.shortcut-guide dd{margin:0}
+.shortcut-guide kbd{font:inherit;font-weight:650}
+.calendar-type:hover:not(:disabled){border-color:var(--text)}
+.calendar-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-content:start;gap:12px;max-height:54vh;overflow:auto;padding:4px 7px 7px 4px;scrollbar-width:thin;touch-action:pan-y;user-select:none}
+.calendar-month{border:1px solid var(--grid);border-radius:8px;padding:8px}
+.calendar-month h4{margin:0 0 7px;font-size:1em}
+.month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.month-days .weekday{font-size:.85em;color:var(--muted)}
+.calendar-day{position:relative;min-width:0;padding:3px 0;height:30px;border:1px solid transparent;border-radius:4px;color:var(--calendar-ink);font-size:.9em}
+.calendar-day[data-override=true]::after{content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:currentColor;right:3px;bottom:3px}
+.calendar-day[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor,0 0 0 1px var(--cursor);font-weight:700}
+.calendar-day[aria-current=date]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
+.calendar-dialog .modal-actions{position:sticky;bottom:0;z-index:4;flex-wrap:wrap;background:var(--panel);padding-top:6px}
+@media(max-width:725px){
+ .calendar-layout{grid-template-columns:minmax(0,1fr)}
+ .calendar-months{max-height:48vh}
+}
+.calendar-checks{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.calendar-checks input{width:auto}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="toolbar">
-<input id="workspace-name" aria-label="工作区名称" value="研究生工作记录" title="工作区名称"><span class="build-badge">修订版 09·28 v4</span>
+<input id="workspace-name" aria-label="工作区名称" value="研究生工作记录" title="工作区名称"><span class="build-badge">修订版 12·13 v5</span>
 <button id="new-project" class="quiet">新建</button><button id="save" class="primary" title="Ctrl+S">保存 JSON</button><button id="import">导入 JSON</button><button id="export-md" class="quiet">导出 Markdown</button><input id="file-input" type="file" accept=".json,application/json" multiple class="hidden">
 <span class="grow"></span>
 <a id="project-info"
@@ -122,12 +213,12 @@ input,textarea,select{padding:calc(8px * var(--ui-scale,1));border-radius:calc(7
 <div class="workspace" id="workspace">
 <div class="left" id="left">
 <section class="timeline-panel" id="timeline-panel">
-<div class="timeline-actions"><button id="add-phase">＋ 阶段</button><button id="add-task" class="primary">＋ 任务</button><div class="range-controls"><label for="view-start">显示起点</label><input type="date" id="view-start"><label for="view-end">显示终点</label><input type="date" id="view-end"><button id="set-range">设定范围</button></div><span class="grow"></span><button id="prev-day" title="前一天">‹</button><button id="jump-today">今天</button><button id="next-day" title="后一天">›</button><label for="axis-date" class="small muted">查看日期</label><input type="date" id="axis-date" aria-label="查看日期"><div class="zoom-controls"><label for="zoom-slider" class="small muted">缩放</label><button id="zoom-out" title="缩小时间轴" aria-label="缩小时间轴">−</button><input type="range" id="zoom-slider" min="0" max="100" step="1" aria-label="时间轴缩放"><button id="zoom-in" title="放大时间轴" aria-label="放大时间轴">＋</button></div></div>
+<div class="timeline-actions"><button id="add-phase">＋ 阶段</button><button id="add-task" class="primary">＋ 任务</button><button id="continue-task">继续任务</button><select id="timeline-view" aria-label="时间轴视图"><option value="time">按时间排列</option><option value="task">按任务归集</option></select><div class="range-controls"><label for="view-start">显示起点</label><input type="date" id="view-start"><label for="view-end">显示终点</label><input type="date" id="view-end"><button id="set-range">设定范围</button></div><span class="grow"></span><button id="prev-day" title="前一天">‹</button><button id="jump-today">今天</button><button id="next-day" title="后一天">›</button><label for="axis-date" class="small muted">查看日期</label><input type="date" id="axis-date" aria-label="查看日期"><div class="zoom-controls"><label for="zoom-slider" class="small muted">缩放</label><button id="zoom-out" title="缩小时间轴" aria-label="缩小时间轴">−</button><input type="range" id="zoom-slider" min="0" max="100" step="1" aria-label="时间轴缩放"><button id="zoom-in" title="放大时间轴" aria-label="放大时间轴">＋</button></div></div>
 <div class="timeline-scroll" id="timeline-scroll"><div class="ruler-row" id="ruler-row"><div class="ruler-corner">阶段 / 日期</div><div class="ruler" id="ruler"></div></div><div id="tracks"></div></div>
 </section><div id="split-v" class="split-v" role="separator" aria-label="调整任务详情高度" tabindex="0"></div>
 <section class="details" id="details"><div class="details-head"><h2>任务详情</h2><span id="detail-hint" class="small muted">选中时间轴上的任务</span><span class="grow"></span><button id="detail-toggle" class="quiet" title="收起或展开">收起</button></div><div id="detail-content"></div></section>
 </div><div id="split-h" class="split-h" role="separator" aria-label="调整每日日志宽度" tabindex="0"></div>
-<aside class="journal" id="journal"><div class="journal-head"><h2>每日记录</h2><span class="grow"></span><button id="journal-toggle" class="quiet" title="收起或展开">收起</button></div><div class="journal-date"><button id="journal-prev" title="前一天">‹</button><input type="date" id="journal-date" aria-label="记录日期"><button id="journal-today">今天</button><button id="journal-next" title="后一天">›</button></div><div class="related-head"><span class="small muted" id="related-title">当日相关任务</span><button id="related-toggle" class="quiet" type="button" aria-controls="related" aria-expanded="true" title="收起当日相关任务">⌃</button></div><div class="related" id="related"></div><button id="copy-yesterday" class="quiet">载入昨日计划 → 今日完成</button><div id="log-fields"></div></aside>
+<aside class="journal" id="journal"><div class="journal-head"><h2>每日记录</h2><button id="journal-lock" class="quiet small" type="button" aria-pressed="false">锁定日期</button><button id="journal-toggle" class="quiet" title="收起或展开">收起</button></div><div class="journal-date"><button id="journal-prev" title="前一天">‹</button><input type="date" id="journal-date" aria-label="记录日期"><button id="journal-today">今天</button><button id="journal-next" title="后一天">›</button></div><div class="related-head"><span class="small muted" id="related-title">当日相关任务</span><button id="related-toggle" class="quiet" type="button" aria-controls="related" aria-expanded="true" title="收起当日相关任务">⌃</button></div><div class="related" id="related"></div><button id="copy-yesterday" class="quiet">载入昨日计划 → 今日完成</button><div id="log-fields"></div></aside>
 </div></div>
 <div id="search-results" class="result-panel hidden"></div><div id="modal-cover" class="modal-cover hidden"><div id="modal" class="modal"></div></div><div id="toast" class="toast hidden" role="status"></div>
 <script>
@@ -139,9 +230,26 @@ const dayDiff=(a,b)=>Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00
 const uid=()=>crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const stamp=()=>new Date().toISOString();const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses={ongoing:'进行中',halted:'暂停·有问题',failed:'未完成',completed:'已完成'};
-const defaultView=()=>({start:addDays(today(),-7),end:addDays(today(),30),date:today(),scale:52});
-const fresh=(language='zh')=>({version:5,projectName:language==='en'?'Work Record':'工作记录仪',phaseOrderUpdatedAt:'',timelineData:[{id:uid(),phaseName:language==='en'?'To Do':'待办',color:'#879cad',lanes:[],tasks:[],updatedAt:stamp()}],dailyLogs:{},viewState:defaultView()});
-let data=fresh(),selection=null,viewDate=data.viewState.date,viewStart=data.viewState.start,viewEnd=data.viewState.end,scale=data.viewState.scale,dirty=false,undoStack=[],redoStack=[],editingSnapshot=null,lastSaved=null,filter='全部',copiedTask=null;
+const defaultView=()=>({start:addDays(today(),-7),end:addDays(today(),30),date:today(),scale:52,mode:'time',journalLock:null});
+const schoolCalendarId='school-2026-2027';
+const defaultWorkdays=[1,2,3,4,5];
+const dayTypes=['work','rest','holiday','makeup'];
+const defaultCalendarColors={work:'#ecf5ff',rest:'#f5e2cd',holiday:'#f5c8d0',makeup:'#ccebd9'};
+const calendarPeriod=(start,end,id=uid())=>({id,name:'',start,end,weekMode:'rolling',workdays:[...defaultWorkdays]});
+const calendarProfile=(id=uid())=>({id,name:'',showWeek:true,showRest:true,periods:[],overrides:[],colors:{...defaultCalendarColors},updatedAt:''});
+function schoolCalendar(){
+ const periods=[
+  ['fall','第一学期','2026-09-07','2027-01-03'],
+  ['winter','寒假','2027-01-04','2027-02-28'],
+  ['spring','第二学期','2027-03-01','2027-07-11'],
+  ['summer','暑假','2027-07-12','2027-08-22']
+ ].map(([id,name,start,end])=>({...calendarPeriod(start,end,id),name}));
+ return {...calendarProfile(schoolCalendarId),name:'2026—2027学年',periods};
+}
+const defaultCalendar=()=>({activeId:schoolCalendarId,profiles:[schoolCalendar()],deletedProfiles:[],updatedAt:''});
+const fresh=(language='zh')=>({version:8,taskGroups:[],calendar:defaultCalendar(),projectName:language==='en'?'Work Record':'工作记录仪',phaseOrderUpdatedAt:'',timelineData:[{id:uid(),phaseName:language==='en'?'To Do':'待办',color:'#879cad',lanes:[],tasks:[],updatedAt:stamp()}],dailyLogs:{},viewState:defaultView()});
+let data=fresh(),batchSelection=new Set();
+let selection=null,viewDate=data.viewState.date,viewStart=data.viewState.start,viewEnd=data.viewState.end,scale=data.viewState.scale,dirty=false,undoStack=[],redoStack=[],editingSnapshot=null,lastSaved=null,filter='全部',copiedTask=null;
 const uiKey='work-timeline-ui-v2';const themeNames=['背景','面板','主文字','次级文字','网格线','月份分隔线','今日线','日期游标','进行中','有问题','未完成','已完成'];const vars=['--bg','--panel','--text','--muted','--grid','--month','--today','--cursor','--ongoing','--halted','--failed','--completed'];
 const themes={暗色:['#171c27','#222a38','#edf2f8','#a6b3c4','#384456','#7392b3','#f48080','#7fd5e5','#69b9ee','#f0b66c','#d77993','#8cc9a3'],浅色:['#f2f4f8','#ffffff','#253347','#617184','#d9e1ea','#a5b7cd','#df6669','#389bb6','#5b9fd7','#d69545','#d17189','#60ad7d'],柔和:['#f7f3ed','#fffaf4','#493e43','#877a7b','#e3d5ce','#c0a7ad','#cd7571','#6b9d9c','#78a9bb','#d5a46f','#bf8297','#80a88d']};
 const buttonThemes={暗色:{save:'#7fd5e5',task:'#8cc9a3'},浅色:{save:'#389bb6',task:'#5b9fd7'},柔和:{save:'#6b9d9c',task:'#80a88d'}};
@@ -155,12 +263,14 @@ function logLabel(key){return tr(({completed:'今日完成',issues:'遇到的问
 function localizeStatic(){
  document.documentElement.lang=prefs.language==='en'?'en':'zh-CN';
  const labels=[
-  ['.build-badge','textContent','修订版 09·28 v4','Revision 09·28 v4'],
+  ['.build-badge','textContent','修订版 12·13 v5','Revision 12·13 v5'],
   ['#new-project','textContent','新建','New'],['#save','textContent','保存 JSON','Save JSON'],['#import','textContent','导入 JSON','Import JSON'],['#export-md','textContent','导出 Markdown','Export Markdown'],['#project-info','textContent','说明','About'],
 ['#project-info','title','查看项目说明','View project information'],
   ['#settings','textContent','设置','Settings'],['#settings','title','主题与颜色','Theme, colors and language'],
   ['#search','placeholder','搜索任务、每日记录…','Search tasks and daily entries…'],['#search','aria-label','全局搜索','Search all content'],
   ['#add-phase','textContent','＋ 阶段','＋ Phase'],['#add-task','textContent','＋ 任务','＋ Task'],
+  ['#continue-task','textContent','继续任务','Continue task'],
+  ['#timeline-view','aria-label','时间轴视图','Timeline view'],['#timeline-view option[value="time"]','textContent','按时间排列','By time'],['#timeline-view option[value="task"]','textContent','按任务归集','By task'],
   ['label[for="view-start"]','textContent','显示起点','Start'],['label[for="view-end"]','textContent','显示终点','End'],['#set-range','textContent','设定范围','Set range'],
   ['#prev-day','title','前一天','Previous day'],['#next-day','title','后一天','Next day'],['#jump-today','textContent','今天','Today'],
   ['label[for="axis-date"]','textContent','查看日期','View date'],['#axis-date','aria-label','查看日期','View date'],
@@ -189,11 +299,155 @@ function persistPrefs(){try{localStorage.setItem(uiKey,JSON.stringify(prefs))}ca
 function notify(msg){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.add('hidden'),3000)}
 function setDirty(value=true){dirty=value;$('save-status').textContent=value?tr('● 有未保存修改','● Unsaved changes'):lastSaved?tr(`✓ 已保存 ${lastSaved}`,`✓ Saved ${lastSaved}`):tr('尚未保存','Not saved yet');$('save-status').classList.toggle('dirty',value)}
 function snapshot(){return clone(data)}function commit(before){reconcileAllLanes();if(JSON.stringify(before)===JSON.stringify(data))return;undoStack.push(before);if(undoStack.length>100)undoStack.shift();redoStack=[];setDirty();render();}
-function mutate(fn){const before=snapshot();fn();commit(before)}
+function mutate(fn){flushEdit();const before=snapshot();fn();commit(before)}
 function flushEdit(){if(editingSnapshot){const before=editingSnapshot;editingSnapshot=null;commit(before)}}
 function undo(){flushEdit();if(!undoStack.length)return;redoStack.push(snapshot());data=undoStack.pop();restoreView();setDirty();render()}
 function redo(){flushEdit();if(!redoStack.length)return;undoStack.push(snapshot());data=redoStack.pop();restoreView();setDirty();render()}
 function taskById(id){for(const p of data.timelineData){const t=p.tasks.find(t=>String(t.id)===String(id));if(t)return{p,t}}return null}
+function createTaskGroup(name,sourceRecordId=null,id=uid()){
+ const group={id,name,sourceRecordId,updatedAt:stamp()};
+ data.taskGroups.push(group);
+ return group;
+}
+function taskGroups(){
+ const groups=new Map(data.taskGroups.map(group=>[group.id,{group,records:[]}]));
+ for(const p of data.timelineData)for(const t of p.tasks)groups.get(t.taskId)?.records.push({p,t});
+ return [...groups.values()].filter(item=>item.records.length);
+}
+function compareRecords(a,b){
+ return a.t.startTime.localeCompare(b.t.startTime)||a.t.endTime.localeCompare(b.t.endTime)||String(a.t.id).localeCompare(String(b.t.id));
+}
+function latestRecord(records){
+ return records.reduce((latest,entry)=>{
+  const order=entry.t.endTime.localeCompare(latest.t.endTime)||
+   entry.t.startTime.localeCompare(latest.t.startTime)||
+   String(entry.t.updatedAt||'').localeCompare(String(latest.t.updatedAt||''))||
+   String(entry.t.id).localeCompare(String(latest.t.id));
+  return order>0?entry:latest;
+ });
+}
+function assignTaskGroup(record,group,updatedAt=stamp()){
+ record.taskId=group.id;
+ record.taskGroupUpdatedAt=updatedAt;
+}
+function renameRecord(record,name){
+ const group=data.taskGroups.find(group=>group.id===record.taskId);
+ if(group?.sourceRecordId===String(record.id)&&group.name!==name){
+  group.name=name;
+  group.updatedAt=stamp();
+ }
+ record.name=name;
+ record.updatedAt=stamp();
+}
+function clearTaskSelection(){
+ if(selection===null&&!batchSelection.size)return;
+ selection=null;
+ batchSelection.clear();
+ updateTaskHighlight();
+ renderDetails();
+}
+function updateTaskHighlight(){
+ const selected=taskById(selection)?.t,tracks=$('tracks');
+ tracks.querySelectorAll('.task-selection-outline').forEach(outline=>outline.remove());
+ for(const bar of tracks.querySelectorAll('.task-bar')){
+  const direct=bar.dataset.id===String(selection)&&!batchSelection.size;
+  const linked=selected?.taskId===bar.dataset.taskId&&!batchSelection.size;
+  bar.classList.toggle('selected',direct);
+  bar.classList.toggle('linked',linked&&!direct);
+  bar.classList.toggle('dimmed',!!selected&&!linked&&!batchSelection.size);
+  const batch=batchSelection.has(bar.dataset.id);
+  bar.classList.toggle('batch-selected',batch);
+  bar.setAttribute('aria-pressed',String(direct||batch));
+  if(direct||batch){
+   const outline=document.createElement('span');
+   outline.className='task-selection-outline';
+   outline.setAttribute('aria-hidden','true');
+   const {left,top,width}=bar.style;
+   Object.assign(outline.style,{left,top,width});
+   bar.before(outline);
+  }
+ }
+}
+function activateRecord(id,multiselect=false){
+ flushEdit();
+ if(multiselect){
+  if(!batchSelection.size&&selection!==null)batchSelection.add(String(selection));
+  if(batchSelection.has(String(id)))batchSelection.delete(String(id));else batchSelection.add(String(id));
+  selection=batchSelection.size===1?[...batchSelection][0]:null;
+ }else{
+  batchSelection.clear();
+  selection=id;
+ }
+ prefs.detailsCollapsed=false;
+ persistPrefs();
+ updateTaskHighlight();
+ renderDetails();
+}
+function selectionRecords(){
+ return (batchSelection.size?[...batchSelection]:selection===null?[]:[selection]).map(taskById).filter(Boolean);
+}
+function showTaskGroup(taskId){
+ flushEdit();
+ const item=taskGroups().find(({group})=>group.id===taskId);
+ if(!item)return;
+ const {group,records}=item;
+ const days=records.reduce((sum,{t})=>sum+dayDiff(t.startTime,t.endTime)+1,0);
+ const latest=latestRecord(records).t;
+ modal(`<h2>${safe(group.name)}</h2><p>${tr(`累计耗时 ${days} 天 · 当前状态 ${statusLabel(latest.status)}`,`Total ${days} day(s) · Current status ${statusLabel(latest.status)}`)}</p>
+  <ol class="record-list">${[...records].sort(compareRecords).map(({p,t})=>`<li><button data-record="${safe(t.id)}">${safe(t.name)}<br><span class="small muted">${t.startTime} — ${t.endTime} · ${safe(p.phaseName)} · ${statusLabel(t.status)}</span></button></li>`).join('')}</ol>
+  <div class="modal-actions"><button data-close>${tr('关闭','Close')}</button><button id="append-record" class="primary">${tr('继续任务','Continue task')}</button></div>`);
+ $('modal').querySelectorAll('[data-record]').forEach(button=>button.onclick=()=>{closeModal();selectTask(button.dataset.record)});
+ $('append-record').onclick=()=>showTaskModal(true,group.id);
+}
+function showTaskGrouping(records){
+ const groups=taskGroups().sort((a,b)=>a.group.name.localeCompare(b.group.name));
+ modal(`<h2>${tr('归并执行记录','Group records')}</h2><form id="group-form" class="field">
+  <label>${tr('归入主任务','Assign to task')}<select id="group-destination"><option value="">${tr('新建主任务','New task')}</option>${groups.map(({group,records})=>`<option value="${safe(group.id)}">${safe(group.name)} · ${records.length} ${tr('条','record(s)')} · ${latestRecord(records).t.endTime}</option>`).join('')}</select></label>
+  <label id="group-name-field">${tr('主任务名称','Task name')}<input id="group-name" required maxlength="200" value="${safe(records[0].t.name)}"></label>
+  <div class="modal-actions"><button type="button" data-close>${tr('取消','Cancel')}</button><button class="primary">${tr('归并','Group')}</button></div></form>`,{protectedClose:true});
+ $('group-destination').onchange=()=>{
+  const create=!$('group-destination').value;
+  $('group-name-field').classList.toggle('hidden',!create);
+  $('group-name').required=create;
+ };
+ $('group-form').onkeydown=e=>{if(e.key==='Enter'&&e.target===$('group-name'))e.preventDefault()};
+ $('group-form').onsubmit=e=>{
+  e.preventDefault();
+  const id=$('group-destination').value,name=$('group-name').value.trim();
+  if(!id&&!name)return;
+  closeModal();
+  mutate(()=>{
+   const group=id?data.taskGroups.find(group=>group.id===id):createTaskGroup(name);
+   const at=stamp();
+   for(const {t} of records)if(t.taskId!==group.id)assignTaskGroup(t,group,at);
+   batchSelection.clear();selection=records[0].t.id;
+  });
+ };
+}
+function unlinkTaskRecords(records){
+ const linked=new Set(taskGroups().filter(item=>item.records.length>1).map(({group})=>group.id));
+ mutate(()=>{
+  for(const {t} of records)if(linked.has(t.taskId))assignTaskGroup(t,createTaskGroup(t.name,String(t.id)));
+  batchSelection.clear();selection=records[0].t.id;
+ });
+}
+function renderRecordActions(host,records,batch){
+ const actions=document.createElement('div');
+ actions.className='record-actions';
+ function add(label,handler){
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onclick=handler;
+  actions.append(button);
+ }
+ if(!batch)add(tr('执行记录','Execution records'),()=>showTaskGroup(records[0].t.taskId));
+ add(tr('归并 / 重新归类','Group / reassign'),()=>showTaskGrouping(records));
+ const ids=new Set(records.map(({t})=>t.taskId));
+ if(taskGroups().some(({group,records})=>ids.has(group.id)&&records.length>1)){
+  add(tr('解除关联','Unlink'),()=>unlinkTaskRecords(records));
+ }
+ host.append(actions);
+}
 function canShareLane(phase,laneId,task,start,end){return !phase.tasks.some(other=>other!==task&&other.laneId===laneId&&other.startTime<=end&&other.endTime>=start)}
 function lanePitch(){return Math.max(35,Math.ceil(32*prefs.fontScale/100-4)+7)}
 function reconcileLanes(phase){
@@ -209,7 +463,7 @@ function reconcileLanes(phase){
  phase.lanes=lanes.filter(id=>phase.tasks.some(task=>task.laneId===id));
 }
 function reconcileAllLanes(){for(const phase of data.timelineData)reconcileLanes(phase)}
-function syncView(){const next={start:viewStart,end:viewEnd,date:viewDate,scale};if(JSON.stringify(data.viewState)!==JSON.stringify(next)){data.viewState=next;setDirty()}}
+function syncView(){const next={...data.viewState,start:viewStart,end:viewEnd,date:viewDate,scale};if(JSON.stringify(data.viewState)!==JSON.stringify(next)){data.viewState=next;setDirty()}}
 function restoreView(){const v=data.viewState||defaultView();viewStart=v.start;viewEnd=v.end;viewDate=v.date;scale=v.scale;$('zoom-slider').value=scaleToSlider(scale)}
 function ensureRange(date){
  if(date>=viewStart&&date<=viewEnd)return;
@@ -218,17 +472,28 @@ function ensureRange(date){
  viewEnd=addDays(viewStart,span);
  syncView();
 }
-function centerDate(date){ensureRange(date);renderTimeline();const sc=$('timeline-scroll');const corner=window.innerWidth<700?116:158;sc.scrollLeft=Math.max(0,dayDiff(viewStart,date)*scale+corner-(sc.clientWidth-corner)/2)}
-function selectDate(date,center=false){if(!validDate(date))return;flushEdit();viewDate=date;ensureRange(date);syncView();renderTimeline();renderJournal();if(center)centerDate(date)}
+function timelineCorner(){return $('ruler-row').firstElementChild.offsetWidth}
+function centerDate(date){ensureRange(date);renderTimeline();const sc=$('timeline-scroll');const corner=timelineCorner();sc.scrollLeft=Math.max(0,dayDiff(viewStart,date)*scale+corner-(sc.clientWidth-corner)/2)}
+function journalDate(){return data.viewState.journalLock||viewDate}
+function selectDate(date,center=false,fromJournal=false){
+ if(!validDate(date))return;
+ flushEdit();
+ if(fromJournal&&data.viewState.journalLock)data.viewState.journalLock=date;
+ const visible=date>=viewStart&&date<=viewEnd;
+ viewDate=date;ensureRange(date);syncView();
+ if(fromJournal&&data.viewState.journalLock)setDirty();
+ if(center)centerDate(date);else if(visible)paintTimelineCursor();else renderTimeline();
+ renderJournal();
+}
 function allDates(){let dates=[];for(const p of data.timelineData)for(const t of p.tasks){if(validDate(t.startTime))dates.push(t.startTime);if(validDate(t.endTime))dates.push(t.endTime)}for(const d of Object.keys(data.dailyLogs))if(validDate(d))dates.push(d);return dates.sort()}
 const MIN_SCALE=2,MAX_SCALE=160;
 function datesIn(project){const dates=[];for(const p of project.timelineData)for(const t of p.tasks){if(validDate(t.startTime))dates.push(t.startTime);if(validDate(t.endTime))dates.push(t.endTime)}for(const d of Object.keys(project.dailyLogs))if(validDate(d))dates.push(d);return dates}
 function validView(v){return v&&validDate(v.start)&&validDate(v.end)&&validDate(v.date)&&v.start<=v.end&&typeof v.scale==='number'&&Number.isFinite(v.scale)&&v.scale>=MIN_SCALE&&v.scale<=MAX_SCALE}
-function inferredView(project){const dates=datesIn(project).sort(),base=defaultView();return dates.length?{start:dates[0],end:dates.at(-1),date:dates.includes(today())?today():dates[0],scale:base.scale}:base}
+function inferredView(project){const dates=datesIn(project).sort(),base=defaultView();return dates.length?{...base,start:dates[0],end:dates.at(-1),date:dates.includes(today())?today():dates[0],scale:base.scale}:base}
 function sliderToScale(value){return MIN_SCALE*(MAX_SCALE/MIN_SCALE)**(Number(value)/100)}
 function scaleToSlider(value){return Math.round(100*Math.log(value/MIN_SCALE)/Math.log(MAX_SCALE/MIN_SCALE))}
 function zoomTo(newScale,clientX){
- const sc=$('timeline-scroll'),rect=sc.getBoundingClientRect(),corner=window.innerWidth<700?116:158;
+ const sc=$('timeline-scroll'),rect=sc.getBoundingClientRect(),corner=timelineCorner();
  const selectedX=corner+dayDiff(viewStart,viewDate)*scale-sc.scrollLeft;
  const visible=selectedX>=corner&&selectedX<=sc.clientWidth;
  const anchorX=clientX===undefined?(visible?selectedX:corner+(sc.clientWidth-corner)/2):Math.max(corner,Math.min(sc.clientWidth,clientX-rect.left));
@@ -243,7 +508,7 @@ function stepZoom(direction){zoomTo(sliderToScale(Math.max(0,Math.min(100,Number
 function setViewRange(){
  const start=$('view-start').value,end=$('view-end').value;
  if(!validDate(start)||!validDate(end)||start>end){notify(tr('显示范围的结束日期不能早于开始日期','The display end date cannot be earlier than the start date'));$('view-start').value=viewStart;$('view-end').value=viewEnd;return}
- viewStart=start;viewEnd=end;syncView();renderTimeline();$('timeline-scroll').scrollLeft=0;
+ viewStart=start;viewEnd=end;syncView();renderTimeline();renderJournal();$('timeline-scroll').scrollLeft=0;
 }
 let suppressTaskClick=false;
 function autoScrollWhileDragging(e){
@@ -276,16 +541,17 @@ function showLaneDrop(target){
 function bindTaskDrag(bar,task,source){
  let drag=null;
  bar.onpointerdown=e=>{
-  if(e.button!==0)return;
+  if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(editingText(document.activeElement))e.preventDefault();
   e.stopPropagation();
   const r=bar.getBoundingClientRect(),sc=$('timeline-scroll'),edge=e.target.dataset.edge||'move';
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,width:r.width,scroll:sc.scrollLeft,edge,active:false,ghost:null,caption:null,proposal:null};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,top:r.top,scroll:sc.scrollLeft,edge,active:false,ghost:null,caption:null,proposal:null};
   bar.setPointerCapture(e.pointerId);
  };
  bar.onpointermove=e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const dy=e.clientY-drag.y;
-  if(!drag.active&&Math.abs(e.clientX-drag.x)<=scale/2&&(drag.edge!=='move'||Math.abs(dy)<18))return;
+  if(!drag.active&&Math.abs(e.clientX-drag.x)<=Math.max(3,scale/2)&&(data.viewState.mode==='task'||drag.edge!=='move'||Math.abs(dy)<18))return;
   if(!drag.active){drag.active=true;drag.ghost=bar.cloneNode(true);drag.ghost.classList.add('drag-ghost');drag.caption=document.createElement('div');drag.caption.className='drag-caption';document.body.append(drag.ghost,drag.caption)}
   autoScrollWhileDragging(e);
   const dx=e.clientX-drag.x+$('timeline-scroll').scrollLeft-drag.scroll,days=Math.round(dx/scale);
@@ -293,14 +559,18 @@ function bindTaskDrag(bar,task,source){
   if(drag.edge==='start')start=addDays(start,Math.min(days,dayDiff(start,end)));
   else if(drag.edge==='end')end=addDays(end,Math.max(days,-dayDiff(start,end)));
   else {start=addDays(start,days);end=addDays(end,days)}
-  const vertical=drag.edge==='move'&&Math.abs(dy)>=18;
+  const vertical=data.viewState.mode==='time'&&drag.edge==='move'&&Math.abs(dy)>=18;
   const target=taskDropTarget(e,task,source,start,end,vertical,drag.y);
   drag.proposal={start,end,target};
-  drag.ghost.style.left=(drag.left+(drag.edge==='move'?e.clientX-drag.x:drag.edge==='start'?days*scale:0))+'px';drag.ghost.style.top=(drag.top+(drag.edge==='move'?dy:0))+'px';
-  drag.ghost.style.width=(drag.edge==='move'?drag.width:Math.max(25,drag.width+(drag.edge==='start'?-days:days)*scale))+'px';
+  const ghostWidth=(dayDiff(start,end)+1)*scale;
+  drag.ghost.style.left=($('ruler').getBoundingClientRect().left+dayDiff(viewStart,start)*scale)+'px';
+  drag.ghost.style.top=(drag.top+(vertical?dy:0))+'px';
+  drag.ghost.style.width=ghostWidth+'px';
+  drag.ghost.classList.toggle('narrow',ghostWidth<8);
+  drag.ghost.querySelector('.task-bar-label').hidden=ghostWidth<24;
   drag.caption.textContent=tr(`${start} 至 ${end} · ${target.phase.phaseName}${target.newLane?' · 新轨道':''}`,`${start} to ${end} · ${target.phase.phaseName}${target.newLane?' · New lane':''}`);
   drag.caption.style.left=Math.min(e.clientX+12,window.innerWidth-290)+'px';drag.caption.style.top=Math.max(4,e.clientY-35)+'px';
-  showLaneDrop(target);
+  if(data.viewState.mode==='time')showLaneDrop(target);
  };
  function finish(e,cancel){if(!drag||e.pointerId!==drag.id)return;const state=drag;drag=null;
   if(bar.hasPointerCapture(e.pointerId))bar.releasePointerCapture(e.pointerId);
@@ -313,7 +583,7 @@ function bindTaskDrag(bar,task,source){
    if(target.phase!==source){source.tasks=source.tasks.filter(t=>t!==task);target.phase.tasks.push(task);source.updatedAt=stamp();target.phase.updatedAt=stamp()}
    if(target.newLane){const id=uid();target.phase.lanes.splice(target.index,0,id);task.laneId=id}
    else if(state.edge==='move')task.laneId=target.phase.lanes[target.index];
-   task.startTime=start;task.endTime=end;task.updatedAt=stamp();selection=task.id;
+   task.startTime=start;task.endTime=end;task.updatedAt=stamp();batchSelection.clear();selection=task.id;
   });
   if(start<viewStart)viewStart=start;if(end>viewEnd)viewEnd=end;syncView();
   renderTimeline();
@@ -342,78 +612,191 @@ function bindPhaseDrag(handle,phase){
  }
  handle.onpointerup=e=>finish(e,false);handle.onpointercancel=e=>finish(e,true);
 }
-function render(){document.title=data.projectName+tr(' · 工作时间轴',' · Work Timeline');if(document.activeElement!==$('workspace-name'))$('workspace-name').value=data.projectName;renderTimeline();renderDetails();renderJournal();if(!$('search-results').classList.contains('hidden'))renderSearch()}
+function render(){batchSelection=new Set([...batchSelection].filter(id=>taskById(id)));if(!taskById(selection))selection=null;document.title=data.projectName+tr(' · 工作时间轴',' · Work Timeline');if(document.activeElement!==$('workspace-name'))$('workspace-name').value=data.projectName;renderTimeline();renderDetails();renderJournal();if(!$('search-results').classList.contains('hidden'))renderSearch()}
+function timelineRows(){
+ if(data.viewState.mode==='time')return data.timelineData.map(p=>({
+  phase:p,records:p.tasks.map(t=>({p,t,lane:p.lanes.indexOf(t.laneId)})),lanes:p.lanes.length
+ }));
+ return taskGroups().map(({group,records})=>{
+  const ends=[];
+  const positioned=[...records].sort(compareRecords).map(record=>{
+   let lane=ends.findIndex(end=>end<record.t.startTime);
+   if(lane<0)lane=ends.length;
+   ends[lane]=record.t.endTime;
+   return {...record,lane};
+  });
+  return {group,records:positioned,lanes:ends.length};
+ }).sort((a,b)=>compareRecords(a.records[0],b.records[0])||a.group.name.localeCompare(b.group.name));
+}
+function renderRowLabel(label,phase,group){
+ if(group){
+  const button=document.createElement('button');
+  button.className='phase-edit';
+  button.textContent=group.name;
+  button.title=tr('查看全部执行记录','View all execution records');
+  button.onclick=()=>showTaskGroup(group.id);
+  label.append(button);
+  return;
+ }
+ const handle=document.createElement('button');
+ handle.type='button';handle.className='phase-handle';handle.textContent='⋮⋮';
+ handle.title=tr('拖动调整阶段顺序','Drag to reorder phases');handle.setAttribute('aria-label',tr('拖动阶段：','Drag phase: ')+phase.phaseName);bindPhaseDrag(handle,phase);
+
+ const swatch=document.createElement('input');
+ swatch.type='color';swatch.className='phase-swatch';swatch.value=/^#[0-9a-f]{6}$/i.test(phase.color)?phase.color:'#879cad';
+ swatch.style.backgroundColor=swatch.value;swatch.title=tr('点击修改阶段颜色','Click to change phase color');swatch.setAttribute('aria-label',phase.phaseName+tr('颜色',' color'));
+ swatch.onchange=()=>mutate(()=>{phase.color=swatch.value;phase.updatedAt=stamp()});
+
+ const button=document.createElement('button');
+ button.className='phase-edit';button.textContent=phase.phaseName;button.title=tr('编辑阶段名称','Edit phase name');
+ button.onclick=()=>showPhaseModal(phase);label.append(handle,swatch,button);
+}
+function renderTaskBar({p,t,lane}){
+ const start=t.startTime<viewStart?viewStart:t.startTime;
+ const end=t.endTime>viewEnd?viewEnd:t.endTime;
+ const width=(dayDiff(start,end)+1)*scale;
+ const bar=document.createElement('div');
+ bar.className=width<8?'task-bar narrow':'task-bar';
+ bar.dataset.status=t.status;
+ bar.dataset.id=String(t.id);
+ bar.dataset.taskId=t.taskId;
+ bar.tabIndex=0;
+ bar.setAttribute('role','button');
+ bar.setAttribute('aria-label',t.name);
+ bar.style.left=dayDiff(viewStart,start)*scale+'px';
+ bar.style.top=(12+lane*lanePitch())+'px';
+ bar.style.width=width+'px';
+ const label=document.createElement('span');
+ label.className='task-bar-label';label.textContent=t.name;label.hidden=width<24;
+ bar.append(label);
+ bar.title=tr(`${t.name}｜${t.startTime} 至 ${t.endTime}｜${statusLabel(t.status)}`,`${t.name} | ${t.startTime} to ${t.endTime} | ${statusLabel(t.status)}`);
+ if(width>=28)for(const [edge,visible] of [['start',start===t.startTime],['end',end===t.endTime]]){
+  if(!visible)continue;
+  const grip=document.createElement('span');grip.className='task-resize-handle '+edge;grip.dataset.edge=edge;bar.append(grip);
+ }
+ bindTaskDrag(bar,t,p);
+ bar.onclick=e=>{
+  e.stopPropagation();
+  if(suppressTaskClick||e.detail===2)return;
+  activateRecord(t.id,e.ctrlKey||e.metaKey);
+ };
+ bar.ondblclick=e=>{
+  e.stopPropagation();
+  if(!e.ctrlKey&&!e.metaKey)showTaskGroup(t.taskId);
+ };
+ bar.onkeydown=e=>{
+  if(!['Enter',' '].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey)showTaskGroup(t.taskId);
+  else activateRecord(t.id,e.ctrlKey||e.metaKey);
+ };
+ return bar;
+}
 function renderTimeline(){
- const len=dayDiff(viewStart,viewEnd)+1,width=len*scale,corner=window.innerWidth<700?116:158;
+ const len=dayDiff(viewStart,viewEnd)+1,width=len*scale,corner=timelineCorner();
  const ruler=$('ruler'),tracks=$('tracks');
  ruler.style.width=width+'px';ruler.replaceChildren();tracks.replaceChildren();
- $('axis-date').value=viewDate;$('view-start').value=viewStart;$('view-end').value=viewEnd;
- $('axis-date').title=viewDate<viewStart||viewDate>viewEnd?tr('当前日志日期不在显示范围，重新选日期可移动时间轴','Journal date is outside the display range; choose a date to move the timeline'):tr('当前查看的日志日期','Currently viewed journal date');
- const selectedIndex=viewDate>=viewStart&&viewDate<=viewEnd?dayDiff(viewStart,viewDate):-1;
+ $('timeline-view').value=data.viewState.mode;
+ $('view-start').value=viewStart;$('view-end').value=viewEnd;
  const currentToday=today(),todayIndex=currentToday>=viewStart&&currentToday<=viewEnd?dayDiff(viewStart,currentToday):-1;
- const mondayIndexes=[];
+ const profile=activeCalendar(),mondayIndexes=[];
+ for(const type of dayTypes)setCalendarColor(ruler,type,profile.colors[type]);
  for(let i=0;i<len;i++){
   const d=addDays(viewStart,i),first=i===0||d.slice(8)==='01';
   if(first){
    const lastOfMonth=d.slice(0,7)+'-'+String(new Date(Number(d.slice(0,4)),Number(d.slice(5,7)),0).getDate()).padStart(2,'0');
    const m=document.createElement('div');m.className='month-span';m.style.left=i*scale+'px';m.style.width=Math.min(len-i,dayDiff(d,lastOfMonth)+1)*scale+'px';m.textContent=prefs.language==='en'?new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')):d.slice(0,4)+'年'+Number(d.slice(5,7))+'月';m.title=m.textContent;ruler.append(m);
   }
-  const monday=new Date(d+'T12:00:00Z').getUTCDay()===1;
+  const monday=weekdayOf(d)===1;
+  const type=profile.showRest?calendarDay(d,profile).type:null;
   if(monday)mondayIndexes.push(i);
-  if(scale>=25||(monday&&scale>=12)||i===selectedIndex||d.slice(8)==='01'){
+  if(type){
+   const cell=document.createElement('span');
+   cell.className='date-cell';
+   cell.dataset.date=d;
+   cell.dataset.dayType=type;
+   cell.style.left=i*scale+'px';cell.style.width=scale+'px';
+   ruler.append(cell);
+  }
+  if(scale>=25||(monday&&scale>=12)||d.slice(8)==='01'){
    const tick=document.createElement('span');
-   tick.className='day-tick'+(monday?' week-start':'')+(i===selectedIndex?' selected':'')+(i===todayIndex?' today-label':'');
-   tick.style.left=i*scale+'px';tick.style.width=(i===selectedIndex?Math.max(24,scale):scale)+'px';
+   tick.className='day-tick'+(monday?' week-start':'')+(i===todayIndex?' today-label':'');
+   if(type)tick.dataset.dayType=type;
+   tick.style.left=i*scale+'px';tick.style.width=scale+'px';
    tick.textContent=Number(d.slice(8));tick.title=d;ruler.append(tick);
   }
  }
- let totalHeight=0;
- for(const p of data.timelineData){
-  const row=document.createElement('div');row.className='track-row';row.dataset.phaseId=String(p.id);row.style.width=(corner+width)+'px';
-  const label=document.createElement('div');label.className='track-name';
-  const handle=document.createElement('button');handle.type='button';handle.className='phase-handle';handle.textContent='⋮⋮';handle.title=tr('拖动调整阶段顺序','Drag to reorder phases');handle.setAttribute('aria-label',tr('拖动阶段：','Drag phase: ')+p.phaseName);bindPhaseDrag(handle,p);
-  const swatch=document.createElement('input');swatch.type='color';swatch.className='phase-swatch';swatch.value=/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#879cad';swatch.style.backgroundColor=swatch.value;swatch.title=tr('点击修改阶段颜色','Click to change phase color');swatch.setAttribute('aria-label',p.phaseName+tr('颜色',' color'));
-  swatch.onchange=()=>mutate(()=>{p.color=swatch.value;p.updatedAt=stamp()});
-  const btn=document.createElement('button');btn.className='phase-edit';btn.textContent=p.phaseName;btn.title=tr('编辑阶段名称','Edit phase name');btn.onclick=()=>showPhaseModal(p);label.append(handle,swatch,btn);
+ const cursor=document.createElement('span');
+ cursor.id='cursor-tick';cursor.className='day-tick selected';cursor.append(document.createElement('span'));
+ ruler.append(cursor);
+
+ const rows=timelineRows();
+ for(const {phase,group,records,lanes} of rows){
+  const row=document.createElement('div');row.className='track-row';row.style.width=(corner+width)+'px';
+  if(phase)row.dataset.phaseId=String(phase.id);
+  const label=document.createElement('div');label.className='track-name';renderRowLabel(label,phase,group);
   const body=document.createElement('div');body.className='track-body';body.style.width=width+'px';body.style.setProperty('--day-px',scale+'px');
-  for(const t of p.tasks){
-   if(!validDate(t.startTime)||!validDate(t.endTime)||t.endTime<viewStart||t.startTime>viewEnd)continue;
-   const rowIndex=p.lanes.indexOf(t.laneId);if(rowIndex<0)continue;
-   const bar=document.createElement('div');bar.className='task-bar'+(String(selection)===String(t.id)?' selected':'');
-   bar.dataset.status=statuses[t.status]?t.status:'ongoing';bar.dataset.id=String(t.id);
-   bar.style.left=dayDiff(viewStart,t.startTime)*scale+'px';bar.style.top=(12+rowIndex*lanePitch())+'px';
-   bar.style.width=Math.max(scale,(dayDiff(t.startTime,t.endTime)+1)*scale-4)+'px';
-   bar.textContent=t.name;bar.title=tr(`${t.name}｜${t.startTime} 至 ${t.endTime}；中间拖动日期和轨道，边缘调整日期`,`${t.name} | ${t.startTime} to ${t.endTime}; drag the center to move, edges to resize`);
-   if((dayDiff(t.startTime,t.endTime)+1)*scale>=28)for(const edge of ['start','end']){const grip=document.createElement('span');grip.className='task-resize-handle '+edge;grip.dataset.edge=edge;grip.title=edge==='start'?tr('拖动开始日期','Drag start date'):tr('拖动结束日期','Drag end date');bar.append(grip)}
-   bindTaskDrag(bar,t,p);
-   bar.onclick=e=>{e.stopPropagation();if(suppressTaskClick){suppressTaskClick=false;return}selection=t.id;prefs.detailsCollapsed=false;persistPrefs();renderTimeline();renderDetails();[...document.querySelectorAll('.task-bar')].find(x=>x.dataset.id===String(t.id))?.scrollIntoView({block:'nearest',inline:'nearest'})};
-   body.append(bar);
+  for(const record of records){
+   const {t,lane}=record;
+   if(lane>=0&&t.endTime>=viewStart&&t.startTime<=viewEnd)body.append(renderTaskBar(record));
   }
-  const height=Math.max(56,p.lanes.length*lanePitch()+20);body.style.height=height+'px';row.style.height=height+'px';
+  const height=Math.max(56,lanes*lanePitch()+20);body.style.height=height+'px';row.style.height=height+'px';
   if(scale>=10)for(const i of mondayIndexes){const line=document.createElement('div');line.className='week-divider';line.style.left=i*scale+'px';body.append(line)}
   if(todayIndex>=0){const line=document.createElement('div');line.className='today-track-line';line.style.left=todayIndex*scale+'px';body.append(line)}
-  if(selectedIndex>=0){const line=document.createElement('div');line.className='cursor-track-line';line.style.left=selectedIndex*scale+'px';body.append(line)}
-  row.append(label,body);tracks.append(row);totalHeight+=height;
+  const line=document.createElement('div');line.className='cursor-track-line';body.append(line);
+  row.append(label,body);tracks.append(row);
  }
- if(!data.timelineData.length){const blank=document.createElement('div');blank.className='track-row';blank.style.width=(corner+width)+'px';blank.textContent=tr('　点击「＋ 阶段」开始','　Click “＋ Phase” to begin');tracks.append(blank);totalHeight+=56}
+ if(!rows.length){
+  const blank=document.createElement('div');blank.className='track-row';blank.style.width=(corner+width)+'px';
+  blank.textContent=data.timelineData.length?tr('　暂无执行记录','　No execution records'):tr('　点击「＋ 阶段」开始','　Click “＋ Phase” to begin');
+  tracks.append(blank);
+ }
  $('ruler-row').style.width=(width+corner)+'px';tracks.style.width=(width+corner)+'px';
+ paintTimelineCursor();
+ updateTaskHighlight();
+}
+function paintTimelineCursor(){
+ const date=viewDate,visible=date>=viewStart&&date<=viewEnd,axis=$('axis-date'),tick=$('cursor-tick');
+ axis.value=date;
+ axis.title=visible?tr('当前时间游标日期','Current timeline cursor date'):tr('时间游标日期在显示范围之外','The timeline cursor is outside the display range');
+ const left=dayDiff(viewStart,date)*scale+'px';
+ tick.hidden=!visible;
+ tick.style.left=left;
+ tick.style.width=scale+'px';
+ tick.classList.toggle('compact',scale<18);
+ const profile=activeCalendar();
+ if(profile.showRest&&visible)tick.dataset.dayType=calendarDay(date,profile).type;
+ else delete tick.dataset.dayType;
+ tick.firstElementChild.textContent=Number(date.slice(8));
+ tick.title=date;
+ for(const line of $('tracks').querySelectorAll('.cursor-track-line')){
+  line.hidden=!visible;
+  line.style.left=left;
+ }
 }
 function scrollTask(t){centerDate(t.startTime);const bar=[...document.querySelectorAll('.task-bar')].find(e=>e.dataset.id===String(t.id));bar?.scrollIntoView({block:'nearest',inline:'nearest'})}
-function selectTask(id){flushEdit();selection=id;prefs.detailsCollapsed=false;persistPrefs();renderDetails();renderTimeline();const found=taskById(id);if(found)scrollTask(found.t)}
+function selectTask(id){activateRecord(id);const found=taskById(id);if(found)scrollTask(found.t)}
 function bindField(el,change){el.addEventListener('focus',()=>{if(!editingSnapshot)editingSnapshot=snapshot()});el.addEventListener('input',()=>{change(el.value);setDirty();if(el.dataset.name==='name'){const f=taskById(selection);if(f){f.t.updatedAt=stamp();renderTimeline()}}});el.addEventListener('change',()=>{change(el.value);flushEdit()});el.addEventListener('blur',flushEdit)}
 function field(container,label,value,type,change,wide=false){const wrap=document.createElement('div');wrap.className='field'+(wide?' wide':'');const lab=document.createElement('label');lab.textContent=label;const el=document.createElement(type==='textarea'?'textarea':type==='select'?'select':'input');if(type==='select'){for(const [v,l] of Object.entries(change.options)){const o=document.createElement('option');o.value=v;o.textContent=l;el.append(o)}el.value=value;bindField(el,change.set)}else{if(type!=='textarea')el.type=type;el.value=value||'';bindField(el,change)}if(label===tr('任务名称','Task name'))el.dataset.name='name';wrap.append(lab,el);container.append(wrap);return el}
 function renderDetails(){
  const found=taskById(selection),host=$('detail-content');host.replaceChildren();
+ if(batchSelection.size){
+  const records=selectionRecords();
+  $('detail-hint').textContent=tr(`已选 ${records.length} 条记录`,`${records.length} record(s) selected`);
+  if(records.length)renderRecordActions(host,records,true);
+  return;
+ }
  $('detail-hint').textContent=found?found.t.name:tr('选中时间轴上的任务','Select a task on the timeline');
  if(!found){const hint=document.createElement('p');hint.className='muted';hint.textContent=tr('选中任务后，可在这里编辑基本信息和子任务。','Select a task to edit its details and subtasks here.');host.append(hint);return}
+ renderRecordActions(host,[found],false);
  const {p,t}=found,grid=document.createElement('div'),left=document.createElement('div'),right=document.createElement('div');grid.className='details-grid';left.className=right.className='details-col';
  const fields=document.createElement('div');fields.className='task-fields';
  const set=(key,validate)=>v=>{if(validate&&!validate(v))return;t[key]=v;t.updatedAt=stamp()};
- field(fields,tr('任务名称','Task name'),t.name,'text',set('name',v=>v.trim()),true);
+ field(fields,tr('任务名称','Task name'),t.name,'text',v=>{if(v.trim())renameRecord(t,v)},true);
  field(fields,tr('开始日期','Start date'),t.startTime,'date',v=>{if(validDate(v)&&v<=t.endTime){t.startTime=v;t.updatedAt=stamp()}});
  field(fields,tr('结束日期','End date'),t.endTime,'date',v=>{if(validDate(v)&&v>=t.startTime){t.endTime=v;t.updatedAt=stamp()}});
  field(fields,tr('状态','Status'),t.status,'select',{options:Object.fromEntries(Object.keys(statuses).map(key=>[key,statusLabel(key)])),set:set('status')});
- field(fields,tr('所属阶段','Phase'),p.id,'select',{options:Object.fromEntries(data.timelineData.map(x=>[x.id,x.phaseName])),set:v=>{const target=data.timelineData.find(x=>String(x.id)===v);if(target&&target!==p){p.tasks=p.tasks.filter(x=>x!==t);target.tasks.push(t);t.updatedAt=stamp()}}});
+ field(fields,tr('所属阶段','Phase'),p.id,'select',{options:Object.fromEntries(data.timelineData.map(x=>[x.id,x.phaseName])),set:v=>{const target=data.timelineData.find(x=>String(x.id)===v),source=taskById(t.id)?.p;if(target&&source&&target!==source){source.tasks=source.tasks.filter(x=>x!==t);target.tasks.push(t);t.updatedAt=stamp()}}});
  field(fields,tr('任务描述','Description'),t.description||'','textarea',set('description'),true);left.append(fields);
  const title=document.createElement('h3');title.textContent=tr('子任务 ','Subtasks ')+`${t.subTasks.filter(sub=>sub.status==='completed').length}/${t.subTasks.length}`;right.append(title);
  for(const sub of t.subTasks){
@@ -429,10 +812,593 @@ function renderDetails(){
  const done=document.createElement('button');done.className='primary';done.textContent=tr('保存修改','Apply changes');done.title=tr('应用当前输入；Ctrl+S 导出整个 JSON','Apply edits in this page; Ctrl+S downloads the complete JSON');done.onclick=()=>{flushEdit();notify(tr('修改已应用；请按 Ctrl+S 保存 JSON','Changes applied; press Ctrl+S to save the JSON'))};
  foot.append(remove,done);host.append(foot)
 }
+function activeCalendar(){
+ return data.calendar.profiles.find(profile=>profile.id===data.calendar.activeId)||data.calendar.profiles[0];
+}
+function weekdayOf(date){
+ return new Date(date+'T12:00:00Z').getUTCDay();
+}
+function periodFor(date,profile){
+ return profile.periods.find(period=>period.start&&period.start<=date&&(!period.end||date<=period.end));
+}
+function periodWeek(date,period){
+ const offset=dayDiff(period.start,date);
+ const lead=period.weekMode==='monday'?(weekdayOf(period.start)+6)%7:0;
+ return Math.floor((offset+lead)/7)+1;
+}
+function calendarDay(date,profile){
+ const period=periodFor(date,profile);
+ const rule=profile.overrides.findLast(rule=>rule.start<=date&&date<=rule.end);
+ const override=rule&&rule.type!=='default'?rule.type:null;
+ const scheduled=(period?.workdays||defaultWorkdays).includes(weekdayOf(date))?'work':'rest';
+ return {type:override||scheduled,override,period};
+}
+function setCalendarColor(element,type,color){
+ element.style.setProperty('--calendar-'+type,color);
+ element.style.setProperty('--calendar-'+type+'-ink',buttonText(color));
+}
+function calendarDeletions(entries){
+ const deletions=new Map();
+ for(const entry of entries){
+  if(typeof entry?.id!=='string'||!entry.id||typeof entry.updatedAt!=='string'||!entry.updatedAt)continue;
+  if(!deletions.has(entry.id)||entry.updatedAt>deletions.get(entry.id).updatedAt){
+   deletions.set(entry.id,{id:entry.id,updatedAt:entry.updatedAt});
+  }
+ }
+ return deletions;
+}
+function calendarProfileIsLive(profile,deletions){
+ const deleted=deletions.get(profile.id);
+ return !deleted||profile.updatedAt>deleted.updatedAt;
+}
+function normalizeCalendar(value){
+ if(!Array.isArray(value?.profiles))return defaultCalendar();
+ const deletions=calendarDeletions(Array.isArray(value.deletedProfiles)?value.deletedProfiles:[]);
+ const profiles=[];
+ for(const source of value.profiles){
+  if(typeof source?.id!=='string'||!source.id||profiles.some(profile=>profile.id===source.id))continue;
+  const overrides=Array.isArray(source.overrides)?source.overrides.filter(rule=>validDate(rule?.start)&&validDate(rule?.end)&&rule.start<=rule.end&&[...dayTypes,'default'].includes(rule.type)).map(({start,end,type})=>({start,end,type})):[];
+  const periods=[];
+  if(Array.isArray(source.periods)){
+   for(const period of source.periods){
+    if(!validDate(period?.start)||period.end!==''&&(!validDate(period.end)||period.end<period.start))continue;
+    const id=typeof period.id==='string'&&period.id?period.id:uid();
+    if(periods.some(period=>period.id===id))continue;
+    const workdays=Array.isArray(period.workdays)?[...new Set(period.workdays.filter(day=>Number.isInteger(day)&&day>=0&&day<=6))]:[...defaultWorkdays];
+    periods.push({id,name:String(period.name||''),start:period.start,end:period.end,weekMode:['rolling','monday','none'].includes(period.weekMode)?period.weekMode:'rolling',workdays});
+   }
+  }else if(validDate(source.start)){
+   periods.push({...calendarPeriod(source.start,'','legacy:'+source.id),name:String(source.name||tr('原教学周期','Previous teaching period'))});
+  }
+  const profile={
+   ...calendarProfile(source.id),name:String(source.name||''),periods,
+   showWeek:source.showWeek!==false,showRest:source.showRest!==false,overrides,updatedAt:String(source.updatedAt||'')
+  };
+  if(!calendarProfileIsLive(profile,deletions))continue;
+  for(const type of dayTypes){
+   const color=source.colors?.[type];
+   if(typeof color==='string'&&/^#[0-9a-f]{6}$/i.test(color))profile.colors[type]=color.toLowerCase();
+  }
+  profiles.push(profile);
+ }
+ if(!deletions.has(schoolCalendarId)&&!profiles.some(profile=>profile.id===schoolCalendarId))profiles.push(schoolCalendar());
+ if(!profiles.length)profiles.push(calendarProfile());
+ const activeId=profiles.some(profile=>profile.id===value.activeId)?value.activeId:profiles[0].id;
+ return {activeId,profiles,deletedProfiles:[...deletions.values()],updatedAt:String(value.updatedAt||'')};
+}
+function calendarName(profile){
+ if(profile.id===schoolCalendarId&&profile.name==='2026—2027学年')return tr(profile.name,'2026–2027 Academic Year');
+ return profile.name||tr('默认日历','Default calendar');
+}
+function periodName(period){
+ const translations={第一学期:'First term',寒假:'Winter break',第二学期:'Second term',暑假:'Summer break'};
+ return period.name?tr(period.name,Object.hasOwn(translations,period.name)?translations[period.name]:period.name):tr('未命名周期','Unnamed period');
+}
+function calendarRuleLabel(type){
+ return {
+  work:tr('工作日','Workday'),rest:tr('休息日','Rest day'),holiday:tr('节假日','Holiday'),
+  makeup:tr('调休上班','Make-up workday'),default:tr('恢复默认','Restore default')
+ }[type];
+}
+function renderJournalCalendar(date){
+ const profile=activeCalendar(),lock=$('journal-lock'),parts=[];
+ const {type,period}=calendarDay(date,profile);
+ const name=period?periodName(period):'';
+ if(period){
+  if(profile.showWeek&&period.weekMode!=='none'){
+   const week=periodWeek(date,period);
+   parts.push(tr(`第 ${week} 周`,`Week ${week}`));
+  }
+ }else if(profile.showWeek&&profile.periods.some(period=>period.id.startsWith('legacy:')&&date<period.start)){
+  parts.push(tr('开课前','Before term'));
+ }
+ if(profile.showRest)parts.push(calendarRuleLabel(type));
+ const pinned=!!data.viewState.journalLock;
+ if(pinned)parts.push(tr('已锁定','Locked'));
+ const status=parts.join(' · '),fallback=tr('锁定日期','Lock date');
+ lock.replaceChildren();
+ if(name){
+  const label=document.createElement('span');
+  label.className='journal-calendar-period';
+  label.textContent=status?name+' · ':name;
+  lock.append(label);
+ }
+ if(status||!name)lock.append(status||fallback);
+ else{
+  const label=document.createElement('span');
+  label.className='journal-calendar-fallback';
+  label.textContent=fallback;
+  lock.append(label);
+ }
+ lock.setAttribute('aria-pressed',String(pinned));
+ const hint=pinned?tr('点击解除日期锁定','Click to follow the cursor again'):tr('点击锁定记录日期','Click to lock the journal date');
+ const fullLabel=[name,status].filter(Boolean).join(' · ')||fallback;
+ lock.title=`${date} · ${fullLabel} · ${hint}`;
+ lock.setAttribute('aria-label',lock.title);
+}
+function calendarRange(profile){
+ const starts=profile.periods.filter(period=>validDate(period.start)).map(period=>period.start);
+ const ends=profile.periods.filter(period=>validDate(period.start)).map(period=>validDate(period.end)&&period.end>=period.start?period.end:[period.start,today(),viewEnd].sort().at(-1));
+ const boundary=[...starts,...ends,...profile.overrides.flatMap(rule=>[rule.start,rule.end])].sort();
+ return starts.length?{start:boundary[0],end:boundary.at(-1)}:{
+  start:[viewStart,...boundary].sort()[0],end:[viewEnd,...boundary].sort().at(-1)
+ };
+}
+function calendarRanges(dates,type){
+ const ranges=[];
+ for(const date of [...dates].sort()){
+  const last=ranges.at(-1);
+  if(last&&dayDiff(last.end,date)===1)last.end=date;
+  else ranges.push({start:date,end:date,type});
+ }
+ return ranges;
+}
+function showCalendarSettings(){
+ const original=data.calendar;
+ let draft=clone(original),profileId=draft.activeId,periodId=null;
+ let selected=new Set(),anchor=null,dayButtons=new Map();
+ const history=[],weekdays=tr(['一','二','三','四','五','六','日'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+ const orderedWeekdays=[1,2,3,4,5,6,0],currentDate=journalDate();
+ const profile=()=>draft.profiles.find(item=>item.id===profileId);
+ const activePeriod=()=>profile().periods.find(item=>item.id===periodId);
+ modal(`<h2>${tr('日历管理','Calendar management')}</h2>
+  <div class="calendar-layout">
+   <div class="calendar-sidebar">
+    <section>
+     <h3>${tr('日历方案','Calendar plans')}</h3>
+     <div class="field">
+      <label for="calendar-profile">${tr('当前方案','Current plan')}</label><select id="calendar-profile"></select>
+      <label for="calendar-name">${tr('方案名称','Plan name')}</label><input id="calendar-name" maxlength="100">
+     </div>
+     <div class="calendar-row">
+      <button id="calendar-new">${tr('＋ 新方案','＋ New plan')}</button>
+      <button id="calendar-copy" class="quiet">${tr('复制为新方案','Duplicate plan')}</button>
+      <button id="calendar-remove" class="danger quiet">${tr('删除方案','Delete plan')}</button>
+     </div>
+     <div class="calendar-checks"><label><input id="calendar-show-week" type="checkbox"> ${tr('显示周次','Show week numbers')}</label><label><input id="calendar-show-rest" type="checkbox"> ${tr('表头标记作息','Color date headers')}</label></div>
+    </section>
+    <section>
+     <h3>${tr('周期划分','Periods')}</h3>
+     <div class="field"><label for="calendar-period">${tr('编辑周期','Edit period')}</label><select id="calendar-period"></select></div>
+     <div class="calendar-row"><button id="period-new">${tr('＋ 新周期','＋ New period')}</button><button id="period-remove" class="quiet">${tr('移除周期','Remove period')}</button></div>
+     <div id="period-fields" class="field">
+      <label>${tr('周期名称','Period name')}<input id="period-name" maxlength="100"></label>
+      <div class="period-dates"><label>${tr('起始日期','Start date')}<input id="period-start" type="date" required></label><label>${tr('结束日期','End date')}<input id="period-end" type="date"></label></div>
+      <span id="period-length" class="small muted"></span>
+      <label>${tr('周次计算','Week numbering')}<select id="period-week">
+       <option value="rolling">${tr('从起始日期起每 7 天一周','Seven days from the start date')}</option>
+       <option value="monday">${tr('按周一换周','New week on Monday')}</option>
+       <option value="none">${tr('不显示周次','Hide week numbers')}</option>
+      </select></label>
+      <fieldset class="calendar-weekdays"><legend class="small muted">${tr('默认工作日','Default workdays')}</legend><div class="weekday-options">${orderedWeekdays.map((day,index)=>`<label><input data-weekday="${day}" type="checkbox">${weekdays[index]}</label>`).join('')}</div></fieldset>
+     </div>
+    </section>
+   </div>
+   <section class="calendar-editor">
+    <h3>${tr('日期属性','Day types')}</h3>
+    <div class="calendar-range">
+     <label class="small">${tr('起始日期','Start date')}<input id="calendar-range-start" type="date"></label>
+     <label class="small">${tr('结束日期','End date')}<input id="calendar-range-end" type="date"></label>
+     <button id="calendar-range-select">${tr('选中范围','Select range')}</button>
+    </div>
+    <div class="calendar-tools">${[...dayTypes,'default'].map(type=>`<button class="calendar-type" data-day-type="${type}">${calendarRuleLabel(type)}</button>`).join('')}
+     <button id="calendar-undo" class="quiet">${tr('撤销修改','Undo change')}</button>
+     <button id="calendar-deselect" class="quiet">${tr('清空选择','Clear selection')}</button>
+     <button id="calendar-color-settings" class="quiet" aria-controls="calendar-colors" aria-expanded="false">${tr('颜色设置','Calendar colors')}</button>
+    </div>
+    <div id="calendar-colors" class="calendar-colors hidden">
+     ${dayTypes.map(type=>`<label>${calendarRuleLabel(type)} <input type="color" data-calendar-color="${type}"></label>`).join('')}
+     <button id="calendar-reset-colors" class="quiet">${tr('恢复默认颜色','Reset colors')}</button>
+    </div>
+    <p class="small muted"><span id="calendar-selection-count" aria-live="polite"></span> · ${tr('拖动框选，Ctrl 或 ⌘ 加选，Shift 选连续日期','Drag to box select, Ctrl or ⌘ to add, Shift to select a range')}</p>
+    <div class="calendar-months" id="calendar-months" role="region" aria-label="${tr('连续月历','Calendar months')}"></div>
+   </section>
+  </div>
+  <div class="modal-actions"><button data-close>${tr('取消','Cancel')}</button><button id="calendar-save" class="primary">${tr('保存并使用','Save and use')}</button></div>`,{protectedClose:true,wide:true});
+ const monthHost=$('calendar-months'),panel=$('modal');
+ const typeButtons=[...panel.querySelectorAll('.calendar-type')];
+ const colorInputs=[...panel.querySelectorAll('[data-calendar-color]')];
+ const calendarEditor=monthHost.closest('.calendar-editor');
+ const weekdayInputs=[...panel.querySelectorAll('[data-weekday]')];
+ const monthFormat=new Intl.DateTimeFormat(prefs.language==='en'?'en-US':'zh-CN',{year:'numeric',month:'long',timeZone:'UTC'});
+ function remember(){
+  history.push({draft:clone(draft),profileId,periodId});
+  if(history.length>100)history.shift();
+  $('calendar-undo').disabled=false;
+ }
+ function undoDraft(){
+  if(!history.length)return;
+  const previous=history.pop(),switching=previous.profileId!==profileId;
+  ({draft,profileId,periodId}=previous);
+  if(switching){selected.clear();anchor=null}
+  renderPlan();
+ }
+ function updatePeriodLength(){
+  const period=activePeriod();
+  if(!period)return;
+  if(!period.end&&period.id.startsWith('legacy:')){
+   $('period-length').textContent=tr('沿用旧方案，未限定结束日期','Legacy period with no end date');
+  }else if(validDate(period.start)&&validDate(period.end)&&period.start<=period.end){
+   const days=dayDiff(period.start,period.end)+1,weeks=periodWeek(period.end,period);
+   $('period-length').textContent=period.weekMode==='none'?tr(`${days} 天`,`${days} days`):tr(`${days} 天 · ${weeks} 周`,`${days} days · ${weeks} weeks`);
+  }else $('period-length').textContent=tr('请填写有效的起止日期','Enter a valid start and end date');
+ }
+ function periodOptions(){
+  const select=$('calendar-period'),periods=profile().periods;
+  select.replaceChildren(...periods.map(period=>new Option(periodName(period)+(period.start?' · '+period.start:''),period.id)));
+  if(!periods.length)select.add(new Option(tr('暂无周期','No periods'),''));
+  select.disabled=!periods.length;
+  select.value=periodId||'';
+ }
+ function renderPeriod(){
+  const period=activePeriod();
+  $('period-fields').classList.toggle('hidden',!period);
+  $('period-remove').disabled=!period;
+  if(!period)return;
+  $('period-name').value=period.name;
+  $('period-start').value=period.start;
+  $('period-end').value=period.end;
+  $('period-week').value=period.weekMode;
+  weekdayInputs.forEach(input=>{input.checked=period.workdays.includes(Number(input.dataset.weekday))});
+  updatePeriodLength();
+ }
+ function profileOptions(){
+  const select=$('calendar-profile');
+  select.replaceChildren(...draft.profiles.map(item=>new Option(calendarName(item),item.id)));
+  select.value=profileId;
+ }
+ function renderPlan(){
+  const item=profile();
+  if(!activePeriod())periodId=(periodFor(currentDate,item)||item.periods[0])?.id||null;
+  profileOptions();
+  $('calendar-name').value=item.name;
+  $('calendar-show-week').checked=item.showWeek;
+  $('calendar-show-rest').checked=item.showRest;
+  renderColors();
+  periodOptions();
+  renderPeriod();
+  renderMonths();
+ }
+ function renderColors(){
+  for(const input of colorInputs){
+   const type=input.dataset.calendarColor,color=profile().colors[type];
+   input.value=color;
+   setCalendarColor(calendarEditor,type,color);
+  }
+ }
+ function paintSelection(){
+  for(const [date,button] of dayButtons)button.setAttribute('aria-pressed',String(selected.has(date)));
+  for(const button of typeButtons)button.disabled=!selected.size;
+  $('calendar-deselect').disabled=!selected.size;
+  $('calendar-undo').disabled=!history.length;
+  $('calendar-selection-count').textContent=tr(`已选 ${selected.size} 天`,`${selected.size} day(s) selected`);
+ }
+ function paintDayTypes(){
+  const item=profile();
+  for(const [date,button] of dayButtons){
+   const {type,override,period}=calendarDay(date,item);
+   button.dataset.dayType=type;
+   button.dataset.override=String(!!override);
+   button.title=[date,calendarRuleLabel(type),period?periodName(period):''].filter(Boolean).join(' · ');
+   button.setAttribute('aria-label',button.title);
+  }
+ }
+ function renderMonths(){
+  const scroll=monthHost.scrollTop,focused=monthHost.querySelector('[tabindex="0"]')?.dataset.date;
+  const {start,end}=calendarRange(profile()),from=start.slice(0,7)+'-01',through=end.slice(0,7)+'-01';
+  const fragment=document.createDocumentFragment();
+  dayButtons=new Map();
+  for(let month=from;;){
+   const section=document.createElement('section'),heading=document.createElement('h4'),days=document.createElement('div');
+   section.className='calendar-month';section.dataset.month=month.slice(0,7);
+   heading.textContent=monthFormat.format(new Date(month+'T12:00:00Z'));days.className='month-days';
+   for(const weekday of weekdays){
+    const label=document.createElement('span');label.className='weekday';label.textContent=weekday;days.append(label);
+   }
+   const first=weekdayOf(month),next=new Date(month+'T12:00:00Z');
+   next.setUTCMonth(next.getUTCMonth()+1);
+   const daysInMonth=(next.getTime()-Date.parse(month+'T12:00:00Z'))/86400000;
+   for(let i=0;i<(first+6)%7;i++)days.append(document.createElement('span'));
+   for(let i=0;i<daysInMonth;i++){
+    const date=addDays(month,i);
+    if(date<start||date>end){days.append(document.createElement('span'));continue}
+    const button=document.createElement('button');
+    button.type='button';button.className='calendar-day';button.textContent=i+1;button.dataset.date=date;button.tabIndex=-1;
+    if(date===currentDate)button.setAttribute('aria-current','date');
+    dayButtons.set(date,button);days.append(button);
+   }
+   section.append(heading,days);fragment.append(section);
+   if(month===through)break;
+   month=next.toISOString().slice(0,10);
+  }
+  monthHost.replaceChildren(fragment);
+  monthHost.scrollTop=scroll;
+  const tabbable=dayButtons.get(focused)||dayButtons.get(currentDate)||dayButtons.values().next().value;
+  if(tabbable)tabbable.tabIndex=0;
+  for(const date of selected)if(!dayButtons.has(date))selected.delete(date);
+  if(!dayButtons.has(anchor))anchor=null;
+  paintDayTypes();paintSelection();
+ }
+ function scrollToCurrentMonth(){
+  const section=dayButtons.get(currentDate)?.closest('.calendar-month');
+  monthHost.scrollTop=section?section.getBoundingClientRect().top-monthHost.getBoundingClientRect().top+monthHost.scrollTop-4:0;
+ }
+ function selectRange(first,last,additive=false){
+  if(!additive)selected.clear();
+  const [start,end]=[first,last].sort();
+  for(const date of dayButtons.keys())if(start<=date&&date<=end)selected.add(date);
+  $('calendar-range-start').value=start;$('calendar-range-end').value=end;
+  paintSelection();
+ }
+ function activateDay(date,{shiftKey=false,ctrlKey=false,metaKey=false}={}){
+  const additive=ctrlKey||metaKey;
+  if(shiftKey&&anchor){selectRange(anchor,date,additive);return}
+  if(!additive)selected.clear();
+  if(selected.has(date))selected.delete(date);else selected.add(date);
+  anchor=date;
+  $('calendar-range-start').value=date;$('calendar-range-end').value='';
+  paintSelection();
+ }
+ function changePlan(){
+  selected.clear();anchor=null;periodId=null;
+  $('calendar-range-start').value='';$('calendar-range-end').value='';
+  renderPlan();scrollToCurrentMonth();
+ }
+ $('calendar-profile').onchange=e=>{profileId=e.target.value;changePlan()};
+ $('calendar-new').onclick=()=>{
+  remember();
+  const item=calendarProfile();item.name=tr(`日历方案 ${draft.profiles.length+1}`,`Plan ${draft.profiles.length+1}`);
+  draft.profiles.push(item);profileId=item.id;
+  changePlan();$('calendar-name').select();
+ };
+ $('calendar-copy').onclick=()=>{
+  remember();
+  const item=clone(profile()),suffix=tr('（副本）',' (copy)');
+  item.name=calendarName(item).slice(0,100-suffix.length)+suffix;
+  item.id=uid();
+  item.updatedAt='';
+  draft.profiles.push(item);profileId=item.id;
+  changePlan();$('calendar-name').select();
+ };
+ $('calendar-remove').onclick=()=>{
+  remember();
+  const index=draft.profiles.findIndex(item=>item.id===profileId);
+  draft.profiles.splice(index,1);
+  if(!draft.profiles.length)draft.profiles.push(calendarProfile());
+  profileId=draft.profiles[Math.min(index,draft.profiles.length-1)].id;
+  changePlan();
+ };
+ $('calendar-name').onchange=e=>{
+  const name=e.target.value.trim();
+  if(profile().name!==name){remember();profile().name=name;profileOptions()}
+ };
+ for(const [id,key] of [['calendar-show-week','showWeek'],['calendar-show-rest','showRest']]){
+  $(id).onchange=e=>{remember();profile()[key]=e.target.checked};
+ }
+ $('calendar-period').onchange=e=>{periodId=e.target.value;renderPeriod()};
+ $('period-new').onclick=()=>{
+  remember();
+  const periods=profile().periods;
+  const last=periods.map(period=>period.end).filter(validDate).sort().at(-1);
+  const start=last?addDays(last,1):currentDate;
+  const period=calendarPeriod(start,addDays(start,27));
+  period.name=tr(`周期 ${periods.length+1}`,`Period ${periods.length+1}`);
+  periods.push(period);periodId=period.id;renderPlan();$('period-name').select();
+ };
+ $('period-remove').onclick=()=>{
+  remember();
+  const item=profile();
+  item.periods=item.periods.filter(period=>period.id!==periodId);
+  periodId=null;renderPlan();
+ };
+ for(const [id,key] of [['period-name','name'],['period-start','start'],['period-end','end'],['period-week','weekMode']]){
+  $(id).onchange=e=>{
+   const period=activePeriod(),value=e.target.value.trim();
+   if(period[key]===value)return;
+   remember();period[key]=value;
+   periodOptions();updatePeriodLength();
+   if(key==='start'||key==='end')renderMonths();else paintDayTypes();
+  };
+ }
+ for(const input of weekdayInputs)input.onchange=()=>{
+  remember();activePeriod().workdays=weekdayInputs.filter(input=>input.checked).map(input=>Number(input.dataset.weekday));
+  paintDayTypes();
+ };
+ $('calendar-range-select').onclick=()=>{
+  const first=$('calendar-range-start').value,last=$('calendar-range-end').value||first;
+  if(!dayButtons.has(first)||!dayButtons.has(last)||first>last){
+   notify(tr('请选择方案范围内的起止日期，结束日期应在起始日期之后或为同一天','Choose dates within this plan, with the end on or after the start'));
+   return;
+  }
+  anchor=first;selectRange(first,last);
+ };
+ $('calendar-deselect').onclick=()=>{selected.clear();anchor=null;paintSelection()};
+ $('calendar-color-settings').onclick=e=>{
+  const show=$('calendar-colors').classList.toggle('hidden')===false;
+  e.currentTarget.setAttribute('aria-expanded',String(show));
+ };
+ for(const input of colorInputs){
+  const type=input.dataset.calendarColor;
+  input.oninput=()=>setCalendarColor(calendarEditor,type,input.value);
+  input.onchange=()=>{
+   if(profile().colors[type]===input.value)return;
+   remember();
+   profile().colors[type]=input.value;
+   setCalendarColor(calendarEditor,type,input.value);
+  };
+ }
+ $('calendar-reset-colors').onclick=()=>{
+  if(dayTypes.every(type=>profile().colors[type]===defaultCalendarColors[type]))return;
+  remember();
+  profile().colors={...defaultCalendarColors};
+  renderColors();
+ };
+ $('calendar-undo').onclick=undoDraft;
+ for(const button of typeButtons)button.onclick=()=>{
+  const type=button.dataset.dayType,item=profile();
+  const changed=[...selected].filter(date=>{
+   const {override}=calendarDay(date,item);
+   return type==='default'?!!override:override!==type;
+  });
+  if(!changed.length)return;
+  remember();
+  item.overrides.push(...calendarRanges(changed,type));
+  paintDayTypes();paintSelection();
+ };
+ monthHost.closest('.calendar-layout').onkeydown=e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&!editingText(e.target)){
+   e.preventDefault();undoDraft();
+  }
+ };
+ monthHost.onfocusin=e=>{
+  const button=e.target.closest('.calendar-day');
+  if(!button)return;
+  const previous=monthHost.querySelector('[tabindex="0"]');
+  if(previous)previous.tabIndex=-1;
+  button.tabIndex=0;
+ };
+ monthHost.onkeydown=e=>{
+  const date=e.target.dataset.date,offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+  if(!date||!offset)return;
+  e.preventDefault();
+  const next=addDays(date,offset),button=dayButtons.get(next);
+  if(!button)return;
+  if(e.shiftKey){anchor=anchor||date;selectRange(anchor,next,e.ctrlKey||e.metaKey)}
+  button.focus();
+ };
+ bindCalendarBox(monthHost,{
+  onClick:(date,event)=>activateDay(date,event),
+  onBox:(dates,additive)=>{
+   if(!additive)selected.clear();
+   for(const date of dates)selected.add(date);
+   const range=[...dates].sort();
+   anchor=range[0]||null;
+   $('calendar-range-start').value=anchor||'';$('calendar-range-end').value=range.at(-1)||'';
+   paintSelection();
+  }
+ });
+ $('calendar-save').onclick=()=>{
+  for(const item of draft.profiles){
+   const periods=[...item.periods].sort((a,b)=>a.start.localeCompare(b.start));
+   for(const [index,period] of periods.entries()){
+    const open=period.end===''&&period.id.startsWith('legacy:');
+    const overlapping=index>0&&(!periods[index-1].end||periods[index-1].end>=period.start);
+    if(period.name.trim()&&validDate(period.start)&&(open||validDate(period.end)&&period.start<=period.end)&&!overlapping)continue;
+    profileId=item.id;periodId=period.id;selected.clear();anchor=null;renderPlan();$('period-name').focus();
+    notify(overlapping?tr('同一方案的周期日期不能重叠','Periods within a plan cannot overlap'):tr('请填写周期名称及有效的起止日期','Enter a period name and valid start and end dates'));
+    return;
+   }
+  }
+  const old=new Map(original.profiles.map(item=>[item.id,item])),at=stamp();
+  for(const item of draft.profiles)if(JSON.stringify(item)!==JSON.stringify(old.get(item.id)))item.updatedAt=at;
+  const retained=new Set(draft.profiles.map(item=>item.id));
+  const removed=original.profiles.filter(item=>!retained.has(item.id));
+  if(removed.length){
+   const deletions=calendarDeletions([...draft.deletedProfiles,...removed.map(({id})=>({id,updatedAt:at}))]);
+   draft.deletedProfiles=[...deletions.values()];
+  }
+  if(original.activeId!==profileId)draft.updatedAt=at;
+  draft.activeId=profileId;
+  closeModal();mutate(()=>{data.calendar=draft});
+ };
+ renderPlan();scrollToCurrentMonth();
+}
+function bindCalendarBox(host,{onClick,onBox}){
+ let drag=null,suppressClick=false,frame=0;
+ function limits(x,y){
+  const area=host.getBoundingClientRect(),right=area.left+host.clientWidth,bottom=area.top+host.clientHeight;
+  const nextX=Math.max(area.left,Math.min(right,x)),nextY=Math.max(area.top,Math.min(bottom,y))-area.top+host.scrollTop;
+  return {
+   area,bottom,left:Math.min(drag.x,nextX),right:Math.max(drag.x,nextX),
+   top:Math.min(drag.y,nextY),end:Math.max(drag.y,nextY)
+  };
+ }
+ function updateOverlay(){
+  const {area,bottom,left,right,top,end}=limits(drag.lastX,drag.lastY);
+  const offset=area.top-host.scrollTop,visibleTop=Math.max(area.top,top+offset),visibleEnd=Math.min(bottom,end+offset);
+  Object.assign(drag.overlay.style,{left:left+'px',top:visibleTop+'px',width:(right-left)+'px',height:Math.max(0,visibleEnd-visibleTop)+'px'});
+ }
+ function autoScroll(){
+  frame=0;
+  if(!drag?.overlay||!host.isConnected)return;
+  const {top,bottom,left,right}=host.getBoundingClientRect();
+  if(drag.lastX<left-20||drag.lastX>right+20)return;
+  const step=drag.lastY<top+24?-12:drag.lastY>bottom-24?12:0;
+  if(!step)return;
+  const previous=host.scrollTop;
+  host.scrollTop+=step;
+  if(host.scrollTop===previous)return;
+  updateOverlay();
+  frame=requestAnimationFrame(autoScroll);
+ }
+ host.onclick=e=>{
+  const button=e.target.closest('.calendar-day');
+  if(button&&!suppressClick)onClick(button.dataset.date,e);
+ };
+ host.onpointerdown=e=>{
+  if(e.button!==0||e.pointerType==='touch'||drag)return;
+  const area=host.getBoundingClientRect();
+  if(e.clientX>=area.left+host.clientWidth||e.clientY>=area.top+host.clientHeight)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY-area.top+host.scrollTop,originY:e.clientY,additive:e.ctrlKey||e.metaKey,overlay:null};
+ };
+ host.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.overlay){
+   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.originY)<4)return;
+   drag.overlay=document.createElement('div');
+   drag.overlay.className='selection-box calendar-selection-box';
+   document.body.append(drag.overlay);host.setPointerCapture(e.pointerId);
+  }
+  drag.lastX=e.clientX;drag.lastY=e.clientY;
+  updateOverlay();
+  if(!frame)frame=requestAnimationFrame(autoScroll);
+ };
+ function finish(e,cancel){
+  if(!drag||e.pointerId!==drag.id)return;
+  cancelAnimationFrame(frame);frame=0;
+  if(drag.overlay){
+   drag.overlay.remove();
+   if(!cancel){
+    const {area,left,right,top,end}=limits(e.clientX,e.clientY),offset=area.top-host.scrollTop;
+    const dates=[...host.querySelectorAll('.calendar-day')].filter(button=>{
+     const rect=button.getBoundingClientRect();
+     return rect.right>left&&rect.left<right&&rect.bottom-offset>top&&rect.top-offset<end;
+    }).map(button=>button.dataset.date);
+    onBox(dates,drag.additive);
+    suppressClick=true;setTimeout(()=>suppressClick=false,0);
+   }
+  }
+  drag=null;
+ }
+ host.onpointerup=e=>finish(e,false);
+ host.onpointercancel=e=>finish(e,true);
+ host.onlostpointercapture=e=>finish(e,true);
+ host.onpointerleave=e=>{if(!drag?.overlay)finish(e,true)};
+}
 function getLog(date){return data.dailyLogs[date]||{completed:[],issues:[],plans:[],notes:'',updatedAt:''}}
 function ensureLog(date){return data.dailyLogs[date]||(data.dailyLogs[date]={completed:[],issues:[],plans:[],notes:'',updatedAt:stamp()})}
 function renderJournal(){
- const date=viewDate;$('journal-date').value=date;const related=$('related');related.replaceChildren();
+ const date=journalDate();renderJournalCalendar(date);$('journal-date').value=date;const related=$('related');related.replaceChildren();
  for(const p of data.timelineData)for(const t of p.tasks)if(t.startTime<=date&&t.endTime>=date){const btn=document.createElement('button');btn.textContent=t.name;btn.title=p.phaseName;btn.onclick=()=>selectTask(t.id);related.append(btn)}
  if(!related.children.length){const span=document.createElement('span');span.className='small muted';span.textContent=tr('这天没有排定任务','No tasks scheduled for this day');related.append(span)}
  const host=$('log-fields');host.replaceChildren();const log=getLog(date);
@@ -456,20 +1422,78 @@ function renderJournal(){
  textarea.onfocus=()=>{if(!editingSnapshot)editingSnapshot=snapshot()};textarea.oninput=()=>{ensureLog(date).notes=textarea.value;ensureLog(date).updatedAt=stamp();setDirty()};textarea.onblur=flushEdit;notes.append(textarea);host.append(notes)
 }
 function focusEntry(key,index){const block=[...document.querySelectorAll('.log-block')].find(x=>x.querySelector('h3')?.textContent===logLabel(key));block?.querySelectorAll('.entry textarea')[index]?.focus()}
-function modal(html){$('modal').innerHTML=html;$('modal-cover').classList.remove('hidden');$('modal').querySelectorAll('[data-close]').forEach(x=>x.onclick=closeModal)}function closeModal(){$('modal-cover').classList.add('hidden');$('modal').replaceChildren()}
+function modal(html,{protectedClose=false,wide=false}={}){
+ const panel=$('modal'),cover=$('modal-cover');
+ panel.innerHTML=html;
+ panel.classList.toggle('calendar-dialog',wide);
+ cover.classList.toggle('protected-close',protectedClose);
+ document.querySelector('.app').inert=protectedClose;
+ panel.setAttribute('role','dialog');
+ panel.setAttribute('aria-modal','true');
+ panel.querySelector('h2').id='dialog-name';
+ panel.setAttribute('aria-labelledby','dialog-name');
+ cover.classList.remove('hidden');
+ panel.querySelectorAll('[data-close]').forEach(button=>button.onclick=closeModal);
+ if(protectedClose)panel.querySelector('select,input,button')?.focus();
+}
+function closeModal(){
+ $('modal-cover').classList.add('hidden');
+ $('modal-cover').classList.remove('protected-close');
+ document.querySelector('.app').inert=false;
+ $('modal').replaceChildren();
+}
 function confirmAction(title,message,action){modal(`<h2>${safe(title)}</h2><p>${safe(message)}</p><div class="modal-actions"><button data-close>${tr('取消','Cancel')}</button><button id="confirm" class="danger">${tr('确定','Confirm')}</button></div>`);$('confirm').onclick=()=>{closeModal();action()}}
-function confirmDeleteTask(id){const found=taskById(id);if(!found)return false;const {p,t}=found;confirmAction(tr('删除任务','Delete task'),tr(`确定删除「${t.name}」？`,`Delete “${t.name}”?`),()=>mutate(()=>{p.tasks=p.tasks.filter(x=>x!==t);selection=null}));return true}
+function confirmDeleteTask(id){const found=taskById(id);if(!found)return false;const {p,t}=found;confirmAction(tr('删除任务','Delete task'),tr(`确定删除「${t.name}」？`,`Delete “${t.name}”?`),()=>mutate(()=>{p.tasks=p.tasks.filter(x=>x!==t);batchSelection.clear();selection=null}));return true}
 function showPhaseModal(p){
  modal(`<h2>${p?tr('编辑阶段','Edit phase'):tr('新增阶段','Add phase')}</h2><form id="phase-form" class="field"><label>${tr('阶段名称','Phase name')}<input id="phase-name" required maxlength="100" value="${safe(p?.phaseName||'')}"></label><label class="phase-color-field">${tr('阶段颜色','Phase color')}<input id="phase-color" type="color" value="${/^#[0-9a-f]{6}$/i.test(p?.color)?p.color:'#879cad'}"></label><div class="modal-actions">${p?`<button type="button" id="delete-phase" class="danger">${tr('删除阶段','Delete phase')}</button>`:''}<button type="button" data-close>${tr('取消','Cancel')}</button><button class="primary">${tr('保存','Save')}</button></div></form>`);
  $('phase-form').onsubmit=e=>{e.preventDefault();const name=$('phase-name').value.trim();if(!name)return;mutate(()=>{if(p){p.phaseName=name;p.color=$('phase-color').value;p.updatedAt=stamp()}else data.timelineData.push({id:uid(),phaseName:name,color:$('phase-color').value,lanes:[],tasks:[],updatedAt:stamp()})});closeModal()};
  if(p)$('delete-phase').onclick=()=>confirmAction(tr('删除阶段','Delete phase'),tr(`确定删除「${p.phaseName}」及其中 ${p.tasks.length} 个任务？`,`Delete “${p.phaseName}” and its ${p.tasks.length} task(s)?`),()=>mutate(()=>{data.timelineData=data.timelineData.filter(x=>x!==p);if(!taskById(selection))selection=null}))
 }
-function showTaskModal(){
+function showTaskModal(continuing=false,preferredGroupId=null){
  if(!data.timelineData.length){notify(tr('请先添加阶段','Add a phase first'));return}
- modal(`<h2>${tr('新增任务','Add task')}</h2><form id="task-form" class="field"><label>${tr('所属阶段','Phase')}<select id="task-phase">${data.timelineData.map(p=>`<option value="${safe(p.id)}">${safe(p.phaseName)}</option>`).join('')}</select></label><label>${tr('任务名称','Task name')}<input id="task-name" required maxlength="200"></label><label>${tr('开始日期','Start date')}<input id="task-start" type="date" value="${viewDate}" required></label><label>${tr('结束日期','End date')}<input id="task-end" type="date" value="${viewDate}" required></label><label>${tr('描述','Description')}<textarea id="task-description"></textarea></label><div class="modal-actions"><button type="button" data-close>${tr('取消','Cancel')}</button><button class="primary">${tr('创建','Create')}</button></div></form>`);
+ const groups=continuing?taskGroups().sort((a,b)=>latestRecord(b.records).t.endTime.localeCompare(latestRecord(a.records).t.endTime)||a.group.name.localeCompare(b.group.name)):[];
+ if(continuing&&!groups.length){notify(tr('还没有可继续的历史任务','There are no previous tasks to continue'));return}
+ const options=groups.map(({group,records})=>`<option value="${safe(group.id)}">${safe(group.name)} · ${latestRecord(records).t.endTime}</option>`).join('');
+ const date=viewDate;
+ modal(`<h2>${continuing?tr('继续任务','Continue task'):tr('新增任务','Add task')}</h2><form id="task-form" class="field">
+  ${continuing?`<label>${tr('主任务','Task')}<select id="previous-task">${options}</select></label>`:''}
+  <label>${tr('所属阶段','Phase')}<select id="task-phase">${data.timelineData.map(p=>`<option value="${safe(p.id)}">${safe(p.phaseName)}</option>`).join('')}</select></label>
+  <label>${continuing?tr('执行记录名称','Record name'):tr('任务名称','Task name')}<input id="task-name" required maxlength="200"></label>
+  <label>${tr('开始日期','Start date')}<input id="task-start" type="date" value="${date}" required></label><label>${tr('结束日期','End date')}<input id="task-end" type="date" value="${date}" required></label>
+  <label>${tr('描述','Description')}<textarea id="task-description"></textarea></label><div class="modal-actions"><button type="button" data-close>${tr('取消','Cancel')}</button><button class="primary">${tr('创建','Create')}</button></div></form>`);
  const remembered=data.timelineData.find(p=>String(p.id)===String(prefs.lastTaskPhaseId)),selected=taskById(selection)?.p;
  $('task-phase').value=String((remembered||selected||data.timelineData[0]).id);
- $('task-form').onsubmit=e=>{e.preventDefault();const start=$('task-start').value,end=$('task-end').value;if(!validDate(start)||!validDate(end)||start>end){notify(tr('结束日期不能早于开始日期','End date cannot be earlier than start date'));return}const p=data.timelineData.find(p=>String(p.id)===$('task-phase').value);if(!p)return;let id=uid();mutate(()=>p.tasks.push({id,name:$('task-name').value.trim(),description:$('task-description').value,status:'ongoing',startTime:start,endTime:end,subTasks:[],updatedAt:stamp()}));prefs.lastTaskPhaseId=p.id;persistPrefs();ensureRange(start);ensureRange(end);closeModal();selectTask(id)}
+ if(continuing){
+  const choice=$('previous-task');
+  const defaultId=preferredGroupId||taskById(selection)?.t.taskId;
+  if(groups.some(({group})=>group.id===defaultId))choice.value=defaultId;
+  choice.onchange=()=>{
+   const item=groups.find(({group})=>group.id===choice.value);
+   $('task-name').value=item.group.name;
+   $('task-phase').value=String(latestRecord(item.records).p.id);
+  };
+  choice.onchange();
+ }
+ $('task-form').onsubmit=e=>{
+  e.preventDefault();
+  const start=$('task-start').value,end=$('task-end').value;
+  if(!validDate(start)||!validDate(end)||start>end){notify(tr('结束日期不能早于开始日期','End date cannot be earlier than start date'));return}
+  const p=data.timelineData.find(p=>String(p.id)===$('task-phase').value),name=$('task-name').value.trim();
+  if(!p||!name)return;
+  const id=uid(),updatedAt=stamp();
+  const record={id,name,description:$('task-description').value,status:'ongoing',startTime:start,endTime:end,subTasks:[],updatedAt};
+  const taskId=$('previous-task')?.value;
+  closeModal();
+  mutate(()=>{
+   const group=continuing?data.taskGroups.find(group=>group.id===taskId):createTaskGroup(name,id);
+   assignTaskGroup(record,group,updatedAt);
+   p.tasks.push(record);
+  });
+  prefs.lastTaskPhaseId=p.id;persistPrefs();
+  if(start<viewStart)viewStart=start;
+  if(end>viewEnd)viewEnd=end;
+  syncView();selectTask(id);
+ };
 }
 function showSubModal(task,sub){
  modal(`<h2>${sub?tr('编辑','Edit'):tr('新增','Add')}${tr('子任务',' subtask')}</h2><form id="sub-form" class="field"><label>${tr('内容','Text')}<input id="sub-name" required value="${safe(sub?.text||'')}"></label><label>${tr('描述','Description')}<textarea id="sub-desc">${safe(sub?.description||'')}</textarea></label><label>${tr('状态','Status')}<select id="sub-status">${Object.keys(statuses).map(v=>`<option value="${v}">${statusLabel(v)}</option>`).join('')}</select></label><div class="modal-actions"><button type="button" data-close>${tr('取消','Cancel')}</button><button class="primary">${tr('保存','Save')}</button></div></form>`);
@@ -478,7 +1502,9 @@ function showSubModal(task,sub){
 function editingText(target){return !!target?.closest?.('input,textarea,select,[contenteditable]')}
 function copySelectedTask(){
  const found=taskById(selection);if(!found)return false;
- copiedTask={phaseId:found.p.id,task:clone(found.t)};
+ const membership=taskGroups().find(({group})=>group.id===found.t.taskId);
+ const linked=membership&&(membership.records.length>1||membership.group.sourceRecordId!==String(found.t.id));
+ copiedTask={phaseId:found.p.id,task:clone(found.t),linkedGroupId:linked?membership.group.id:null};
  notify(tr('已复制任务；按 Ctrl+V 粘贴','Task copied; press Ctrl+V to paste'));return true
 }
 function pasteCopiedTask(){
@@ -486,12 +1512,14 @@ function pasteCopiedTask(){
  const phase=data.timelineData.find(p=>String(p.id)===String(copiedTask.phaseId));
  if(!phase){notify(tr('原阶段已删除，无法粘贴任务','The original phase was deleted; cannot paste the task'));return true}
  const task=clone(copiedTask.task),id=uid();
- task.id=id;task.startTime=viewDate;task.endTime=addDays(viewDate,dayDiff(copiedTask.task.startTime,copiedTask.task.endTime));task.updatedAt=stamp();
+ task.id=id;task.startTime=viewDate;task.endTime=addDays(task.startTime,dayDiff(copiedTask.task.startTime,copiedTask.task.endTime));task.updatedAt=stamp();
  task.subTasks=(task.subTasks||[]).map(sub=>({...sub,id:uid(),updatedAt:stamp()}));
  mutate(()=>{
   const originalLane=copiedTask.task.laneId;
   if(phase.lanes.includes(originalLane)&&canShareLane(phase,originalLane,null,task.startTime,task.endTime))task.laneId=originalLane;
   else{task.laneId=uid();const originalIndex=phase.lanes.indexOf(originalLane);phase.lanes.splice(originalIndex<0?phase.lanes.length:originalIndex+1,0,task.laneId)}
+  const linkedGroup=data.taskGroups.find(group=>group.id===copiedTask.linkedGroupId);
+  assignTaskGroup(task,linkedGroup||createTaskGroup(task.name,id));
   phase.tasks.push(task);
  });
  if(task.startTime<viewStart)viewStart=task.startTime;
@@ -523,7 +1551,12 @@ function exportMarkdown(){
 }
 function normalize(obj){
  if(!obj||!Array.isArray(obj.timelineData))throw Error(tr('缺少阶段和任务数据','Missing phase and task data'));
- const out={version:5,projectName:String(obj.projectName||tr('工作记录','Work record')),phaseOrderUpdatedAt:String(obj.phaseOrderUpdatedAt||''),timelineData:[],dailyLogs:{}};
+ const out={version:8,calendar:normalizeCalendar(obj.calendar),taskGroups:[],projectName:String(obj.projectName||tr('工作记录','Work record')),phaseOrderUpdatedAt:String(obj.phaseOrderUpdatedAt||''),timelineData:[],dailyLogs:{}};
+ const groups=new Map();
+ for(const group of Array.isArray(obj.taskGroups)?obj.taskGroups:[]){
+  if(typeof group?.id!=='string'||!group.id||groups.has(group.id))continue;
+  groups.set(group.id,{id:group.id,name:String(group.name||tr('未命名任务','Unnamed task')),sourceRecordId:typeof group.sourceRecordId==='string'?group.sourceRecordId:null,updatedAt:String(group.updatedAt||'')});
+ }
  for(const p of obj.timelineData){
   if(!p||!Array.isArray(p.tasks))throw Error(tr('阶段数据不完整','Incomplete phase data'));
   const phase={...p,id:p.id??uid(),phaseName:String(p.phaseName||tr('未命名阶段','Unnamed phase')),color:/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#879cad',lanes:Array.isArray(p.lanes)?p.lanes.filter(id=>typeof id==='string'):[],updatedAt:p.updatedAt||'',tasks:[]};
@@ -532,7 +1565,10 @@ function normalize(obj){
    const {assignee,link,...taskFields}=t;
    const legacy=[assignee!=null&&String(assignee).trim()?`负责人：${assignee}`:'',link!=null&&String(link).trim()?`链接：${link}`:''].filter(Boolean);
    const description=[String(t.description||''),...legacy].filter(Boolean).join('\n\n');
-   phase.tasks.push({...taskFields,id:t.id??uid(),name:String(t.name||tr('未命名任务','Unnamed task')),description,status:statuses[t.status]?t.status:'ongoing',startTime:t.startTime,endTime:t.endTime,laneId:typeof t.laneId==='string'?t.laneId:'',subTasks:Array.isArray(t.subTasks)?t.subTasks.map(sub=>({...sub,id:sub.id??uid(),text:String(sub.text||''),status:statuses[sub.status]?sub.status:'ongoing'})):[],updatedAt:t.updatedAt||''});
+   const id=t.id??uid(),name=String(t.name||tr('未命名任务','Unnamed task'));
+   const taskId=typeof t.taskId==='string'&&t.taskId?t.taskId:'record:'+String(id);
+   if(!groups.has(taskId))groups.set(taskId,{id:taskId,name,sourceRecordId:String(id),updatedAt:String(t.updatedAt||'')});
+   phase.tasks.push({...taskFields,id,name,taskId,taskGroupUpdatedAt:String(t.taskGroupUpdatedAt||''),description,status:Object.hasOwn(statuses,t.status)?t.status:'ongoing',startTime:t.startTime,endTime:t.endTime,laneId:typeof t.laneId==='string'?t.laneId:'',subTasks:Array.isArray(t.subTasks)?t.subTasks.map(sub=>({...sub,id:sub.id??uid(),text:String(sub.text||''),status:Object.hasOwn(statuses,sub.status)?sub.status:'ongoing'})):[],updatedAt:t.updatedAt||''});
   }
   if(!Array.isArray(p.lanes)){
    const ends=[];
@@ -548,11 +1584,25 @@ function normalize(obj){
   out.dailyLogs[date]={updatedAt:log.updatedAt||'',notes:String(log.notes||'')};
   for(const key of ['completed','issues','plans'])out.dailyLogs[date][key]=Array.isArray(log[key])?log[key].map(e=>typeof e==='string'?{id:uid(),text:e,updatedAt:''}:{id:e.id??uid(),text:String(e.text||''),updatedAt:e.updatedAt||''}):[];
  }
- out.viewState=validView(obj.viewState)?{start:obj.viewState.start,end:obj.viewState.end,date:obj.viewState.date,scale:obj.viewState.scale}:inferredView(out);
+ out.taskGroups=[...groups.values()];
+ const view=obj.viewState;
+ out.viewState=validView(view)?{start:view.start,end:view.end,date:view.date,scale:view.scale,mode:view.mode==='task'?'task':'time',journalLock:validDate(view.journalLock)?view.journalLock:null}:inferredView(out);
  return out;
 }
 function newer(a,b){return String(b.updatedAt||'')>String(a.updatedAt||'')?b:a}
 function mergeData(incoming){
+ const groups=new Map(data.taskGroups.map(group=>[group.id,group]));
+ for(const group of incoming.taskGroups)groups.set(group.id,groups.has(group.id)?newer(groups.get(group.id),group):group);
+ data.taskGroups=[...groups.values()];
+ const calendar=data.calendar,profiles=new Map(calendar.profiles.map(profile=>[profile.id,profile]));
+ for(const profile of incoming.calendar.profiles)profiles.set(profile.id,profiles.has(profile.id)?newer(profiles.get(profile.id),profile):profile);
+ const active=newer(calendar,incoming.calendar);
+ const deletions=calendarDeletions([...calendar.deletedProfiles,...incoming.calendar.deletedProfiles]);
+ const remaining=[...profiles.values()].filter(profile=>calendarProfileIsLive(profile,deletions));
+ if(!remaining.length)remaining.push(calendarProfile());
+ const activeId=remaining.some(profile=>profile.id===active.activeId)?active.activeId:remaining[0].id;
+ data.calendar={activeId,updatedAt:active.updatedAt,profiles:remaining,deletedProfiles:[...deletions.values()]};
+
  const phases=new Map(data.timelineData.map(p=>[String(p.id),p]));
  const owners=new Map();
  for(const p of data.timelineData)for(const t of p.tasks)owners.set(String(t.id),{p,t});
@@ -570,7 +1620,9 @@ function mergeData(incoming){
    const {p:oldPhase,t:oldTask}=owned;
    const newIsLater=String(incomingTask.updatedAt||'')>String(oldTask.updatedAt||'');
    const oldSubs=oldTask.subTasks;
-   Object.assign(oldTask,newer(oldTask,incomingTask),{subTasks:oldSubs});
+   const assignment=String(incomingTask.taskGroupUpdatedAt)>String(oldTask.taskGroupUpdatedAt)?incomingTask:oldTask;
+   const {taskId,taskGroupUpdatedAt}=assignment;
+   Object.assign(oldTask,newer(oldTask,incomingTask),{taskId,taskGroupUpdatedAt,subTasks:oldSubs});
    const subs=new Map(oldSubs.map(x=>[String(x.id),x]));
    for(const sub of incomingTask.subTasks){
     const prior=subs.get(String(sub.id));
@@ -605,14 +1657,15 @@ async function importFiles(files,merge){
   const dates=merge?[viewStart,viewEnd,...datesIn(data)]:[];
   for(const item of incoming)dates.push(item.viewState.start,item.viewState.end,...datesIn(item));
   dates.sort();
-  const chosenView=merge?{start:dates[0],end:dates.at(-1),date:viewDate,scale}:incoming.length===1?{...incoming[0].viewState}:{
+  const chosenView=merge?{...data.viewState,start:dates[0],end:dates.at(-1),date:viewDate,scale}:incoming.length===1?{...incoming[0].viewState}:{
    ...incoming[0].viewState,start:dates[0],end:dates.at(-1)
   };
   mutate(()=>{
+   batchSelection.clear();
    if(!merge){data=incoming.shift();selection=null}
    for(const item of incoming)mergeData(item);
    viewStart=chosenView.start;viewEnd=chosenView.end;viewDate=chosenView.date;scale=chosenView.scale;
-   data.version=5;data.viewState={...chosenView};$('zoom-slider').value=scaleToSlider(scale);
+   data.viewState={...chosenView};$('zoom-slider').value=scaleToSlider(scale);
   });
   copiedTask=null;
   notify(tr(`已${merge?'合并':'导入'} ${files.length} 个 JSON 文件；请保存新的完整 JSON`,`${merge?'Merged':'Imported'} ${files.length} JSON file(s); save a new complete JSON backup`));
@@ -626,6 +1679,12 @@ function askImport(files){
 function highlight(s,q){const str=String(s??''),at=str.toLocaleLowerCase().indexOf(q.toLocaleLowerCase());return at<0?safe(str):safe(str.slice(0,at))+'<mark>'+safe(str.slice(at,at+q.length))+'</mark>'+safe(str.slice(at+q.length))}
 function searchItems(q){
  const results=[];
+ for(const {group,records} of taskGroups()){
+  if(group.name.toLocaleLowerCase().includes(q)&&!records.some(({t})=>t.name===group.name)){
+   const {t}=latestRecord(records);
+   results.push({kind:'任务',title:group.name,sub:tr('主任务','Task group'),date:t.startTime,taskId:group.id});
+  }
+ }
  for(const p of data.timelineData){
   if(p.phaseName.toLocaleLowerCase().includes(q))results.push({kind:'任务',title:p.phaseName,sub:tr('阶段','Phase'),date:p.tasks[0]?.startTime||viewDate,id:p.tasks[0]?.id});
   for(const t of p.tasks){
@@ -642,7 +1701,7 @@ function searchItems(q){
 function kindLabel(kind){return prefs.language==='en'?({'全部':'All','任务':'Tasks','每日记录':'Journal','子任务':'Subtasks'}[kind]||kind):kind}
 function renderSearch(){
  const q=$('search').value.trim(),panel=$('search-results');if(!q){panel.classList.add('hidden');return}
- const results=searchItems(q);panel.classList.remove('hidden');panel.replaceChildren();
+ const results=searchItems(q.toLocaleLowerCase());panel.classList.remove('hidden');panel.replaceChildren();
  const head=document.createElement('div');head.innerHTML=`<strong>${tr(`搜索结果 ${results.length}`,`Search results: ${results.length}`)}</strong> <span class="muted small">${tr('点击可跳到对应日期或任务','Click to open the date or task')}</span>`;panel.append(head);
  const tabs=document.createElement('div');tabs.className='tabs';
  for(const type of ['全部','任务','每日记录','子任务']){const button=document.createElement('button');button.textContent=kindLabel(type)+' '+(type==='全部'?results.length:results.filter(r=>r.kind===type).length);button.classList.toggle('active',filter===type);button.onclick=()=>{filter=type;renderSearch()};tabs.append(button)}panel.append(tabs);
@@ -650,13 +1709,35 @@ function renderSearch(){
  if(!shown.length){const empty=document.createElement('p');empty.className='muted';empty.textContent=tr('没有匹配内容','No matches');panel.append(empty)}
  for(const r of shown){
   const btn=document.createElement('button');btn.className='result-row';btn.innerHTML=`<span class="small muted">${safe(kindLabel(r.kind))} · ${safe(r.sub)}</span><br>${highlight(r.title,q)}`;
-  btn.onclick=()=>{panel.classList.add('hidden');if(r.kind==='每日记录'){selectDate(r.date,true);requestAnimationFrame(()=>{const line=[...document.querySelectorAll('.entry')].find(e=>String(e.dataset.entryId)===String(r.entryId));const target=line||document.querySelector('.notes');target?.scrollIntoView({block:'center'});target?.animate([{outline:'2px solid var(--cursor)'},{outline:'2px solid transparent'}],{duration:1800})})}else if(r.id){selectTask(r.id);if(r.subId)requestAnimationFrame(()=>document.querySelector(`.sub-item[data-sub-id="${CSS.escape(String(r.subId))}"]`)?.scrollIntoView({block:'center'}))}else selectDate(r.date,true)};
+  btn.onclick=()=>{panel.classList.add('hidden');if(r.kind==='每日记录'){selectDate(r.date,true);requestAnimationFrame(()=>{const line=[...document.querySelectorAll('.entry')].find(e=>String(e.dataset.entryId)===String(r.entryId));const target=line||document.querySelector('.notes');target?.scrollIntoView({block:'center'});target?.animate([{outline:'2px solid var(--cursor)'},{outline:'2px solid transparent'}],{duration:1800})})}else if(r.taskId){showTaskGroup(r.taskId)}else if(r.id){selectTask(r.id);if(r.subId)requestAnimationFrame(()=>document.querySelector(`.sub-item[data-sub-id="${CSS.escape(String(r.subId))}"]`)?.scrollIntoView({block:'center'}))}else selectDate(r.date,true)};
   panel.append(btn)
  }
  if(results.length>100&&filter==='全部'){const note=document.createElement('p');note.className='muted';note.textContent=tr('仅显示前 100 条，请输入更多关键词','Showing the first 100 results; enter more keywords to narrow the search');panel.append(note)}
 }
+function settingsShortcuts(){
+ const shortcuts=[
+  ['Ctrl+S / ⌘S',tr('保存工作区 JSON','Save workspace JSON')],
+  ['Ctrl+F / ⌘F',tr('聚焦应用内搜索框','Focus app search')],
+  ['Ctrl+C / ⌘C',tr('复制选中的任务','Copy the selected task')],
+  ['Ctrl+V / ⌘V',tr('从日期游标处粘贴任务','Paste a task at the date cursor')],
+  ['Delete',tr('删除选中的任务（需确认）','Delete the selected task with confirmation')],
+  ['Ctrl+Z / ⌘Z',tr('撤销','Undo')],
+  ['Ctrl+Shift+Z / Ctrl+Y / ⌘⇧Z',tr('重做','Redo')],
+  [tr('Ctrl / ⌘ + 单击','Ctrl / ⌘ + click'),tr('多选任务','Select multiple tasks')],
+  [tr('Shift + 拖动时间轴空白处','Shift + drag from empty timeline space'),tr('框选任务','Box select tasks')],
+  [tr('Alt + 滚轮','Alt + mouse wheel'),tr('在时间轴上以鼠标位置为中心缩放','Zoom the timeline around the pointer')],
+  ['Enter',tr('在日志列表中新增下一条','Add the next journal entry')],
+  ['Shift+Enter',tr('在当前日志条目内换行','Insert a line break in the journal entry')],
+  ['Backspace',tr('删除空白日志条目（列表有其他条目时）','Remove an empty journal entry if other entries remain')]
+ ];
+ return `<section class="shortcut-guide" aria-labelledby="shortcut-title">
+  <h3 id="shortcut-title">${tr('快捷键说明','Keyboard shortcuts')}</h3>
+  <dl>${shortcuts.map(([keys,action])=>`<div><dt><kbd>${safe(keys)}</kbd></dt><dd>${safe(action)}</dd></div>`).join('')}</dl>
+ </section>`;
+}
 function showSettings(){
- modal(`<h2>${tr('外观设置','Appearance settings')}</h2><label>${tr('界面语言','Interface language')} <select id="language"><option value="zh">简体中文</option><option value="en">English</option></select></label><p class="small muted">${tr('切换语言不会翻译已输入的任务名称或记录内容。','Switching languages does not translate your task names or journal entries.')}</p><label>${tr('主题预设','Theme preset')} <select id="theme"><option value="暗色">${tr('暗色','Dark')}</option><option value="浅色">${tr('浅色','Light')}</option><option value="柔和">${tr('柔和','Soft')}</option><option value="自定义">${tr('自定义','Custom')}</option></select></label><p class="small muted">${tr('阶段颜色可直接点击时间轴左侧的小方块修改。','Click a square beside a phase to change its color.')}</p><h3>${tr('显示大小','Display size')}</h3><div class="display-scale"><label for="ui-scale">${tr('界面缩放','UI scale')}</label><input id="ui-scale" type="range" min="75" max="125" step="5"><output id="ui-scale-value" for="ui-scale"></output></div><div class="display-scale"><label for="font-scale">${tr('字体大小','Font size')}</label><input id="font-scale" type="range" min="80" max="140" step="5"><output id="font-scale-value" for="font-scale"></output></div><button id="reset-display" type="button" class="quiet">${tr('恢复显示默认值','Reset display size')}</button><p class="small muted">${tr('界面、字体和时间轴缩放分别设置。','UI, font, and timeline zoom are independent.')}</p><h3>${tr('界面颜色','Interface colors')}</h3><div class="settings-grid" id="settings-grid"></div><h3>${tr('常用按钮','Main buttons')}</h3><div class="settings-grid" id="button-colors"></div><div class="modal-actions"><button data-close>${tr('完成','Done')}</button></div>`);
+ modal(`<h2>${tr('外观设置','Appearance settings')}</h2><button id="calendar-settings" class="quiet">${tr('日历管理','Calendar management')}</button><div class="calendar-row"><label>${tr('界面语言','Interface language')} <select id="language"><option value="zh">简体中文</option><option value="en">English</option></select></label></div><p class="small muted">${tr('切换语言不会翻译已输入的任务名称或记录内容。','Switching languages does not translate your task names or journal entries.')}</p><label>${tr('主题预设','Theme preset')} <select id="theme"><option value="暗色">${tr('暗色','Dark')}</option><option value="浅色">${tr('浅色','Light')}</option><option value="柔和">${tr('柔和','Soft')}</option><option value="自定义">${tr('自定义','Custom')}</option></select></label><p class="small muted">${tr('阶段颜色可直接点击时间轴左侧的小方块修改。','Click a square beside a phase to change its color.')}</p><h3>${tr('显示大小','Display size')}</h3><div class="display-scale"><label for="ui-scale">${tr('界面缩放','UI scale')}</label><input id="ui-scale" type="range" min="75" max="125" step="5"><output id="ui-scale-value" for="ui-scale"></output></div><div class="display-scale"><label for="font-scale">${tr('字体大小','Font size')}</label><input id="font-scale" type="range" min="80" max="140" step="5"><output id="font-scale-value" for="font-scale"></output></div><button id="reset-display" type="button" class="quiet">${tr('恢复显示默认值','Reset display size')}</button><p class="small muted">${tr('界面、字体和时间轴缩放分别设置。','UI, font, and timeline zoom are independent.')}</p><h3>${tr('界面颜色','Interface colors')}</h3><div class="settings-grid" id="settings-grid"></div><h3>${tr('常用按钮','Main buttons')}</h3><div class="settings-grid" id="button-colors"></div>${settingsShortcuts()}<div class="modal-actions"><button data-close>${tr('完成','Done')}</button></div>`);
+ $('calendar-settings').onclick=showCalendarSettings;
  $('language').value=prefs.language;$('theme').value=prefs.theme;
  $('language').onchange=()=>{const value=$('language').value;if(!['zh','en'].includes(value))return;prefs.language=value;persistPrefs();localizeStatic();render();showSettings()};
  for(const [id,key] of [['ui-scale','uiScale'],['font-scale','fontScale']]){const slider=$(id),output=$(id+'-value');slider.value=prefs[key];output.value=prefs[key]+'%';slider.oninput=()=>{prefs[key]=Number(slider.value);output.value=prefs[key]+'%';persistPrefs();if(key==='fontScale')renderTimeline()}}
@@ -673,31 +1754,118 @@ function showSettings(){
  $('theme').onchange=()=>{const name=$('theme').value;if(themes[name]){prefs.theme=name;prefs.colors=themes[name].slice();prefs.saveColor=buttonThemes[name].save;prefs.taskColor=buttonThemes[name].task;persistPrefs();draw()}}
 }
 function splitter(el,axis){let initial=null;el.addEventListener('pointerdown',e=>{initial={x:e.clientX,y:e.clientY,width:$('journal').getBoundingClientRect().width,height:$('details').getBoundingClientRect().height};el.setPointerCapture(e.pointerId);e.preventDefault()});el.addEventListener('pointermove',e=>{if(!initial)return;if(axis==='x'){prefs.journalCollapsed=false;const width=Math.max(280,Math.min(window.innerWidth*.55,initial.width+initial.x-e.clientX));prefs.journalWidth=width/$('workspace').clientWidth*100}else{prefs.detailsCollapsed=false;const height=Math.max(52,Math.min($('left').clientHeight-120,initial.height+initial.y-e.clientY));prefs.detailsHeight=height/$('left').clientHeight*100}applyPrefs()});el.addEventListener('pointerup',()=>{if(initial){initial=null;persistPrefs();renderTimeline()}});el.addEventListener('dblclick',()=>{if(axis==='x')prefs.journalWidth=30;else prefs.detailsHeight=35;persistPrefs();renderTimeline()})}
-function setupPan(){let state=null;const sc=$('timeline-scroll');sc.addEventListener('wheel',e=>{if(!e.altKey)return;e.preventDefault();const dy=Math.max(-240,Math.min(240,e.deltaY*(e.deltaMode===1?16:1)));zoomTo(scale*Math.exp(-dy*.0015),e.clientX)},{passive:false});sc.addEventListener('pointerdown',e=>{if(e.target.closest('.task-bar,.track-name,.ruler'))return;state={x:e.clientX,left:sc.scrollLeft,moved:false};sc.setPointerCapture(e.pointerId)});sc.addEventListener('pointermove',e=>{if(!state)return;if(Math.abs(e.clientX-state.x)>3)state.moved=true;if(state.moved)sc.scrollLeft=state.left+state.x-e.clientX});sc.addEventListener('pointerup',()=>state=null);let drag=false;$('ruler').addEventListener('pointerdown',e=>{e.preventDefault();drag=true;$('ruler').setPointerCapture(e.pointerId);rulerAt(e)});$('ruler').addEventListener('pointermove',e=>{if(drag)rulerAt(e)});$('ruler').addEventListener('pointerup',()=>drag=false);$('ruler').addEventListener('pointercancel',()=>drag=false);function rulerAt(e){const rect=$('ruler').getBoundingClientRect(),index=Math.max(0,Math.min(dayDiff(viewStart,viewEnd),Math.floor((e.clientX-rect.left)/scale)));selectDate(addDays(viewStart,index),false)}}
+function setupPan(){
+ const sc=$('timeline-scroll'),ruler=$('ruler');
+ let state=null,rulerDrag=false;
+ function dateAt(e){
+  const index=Math.max(0,Math.min(dayDiff(viewStart,viewEnd),Math.floor((e.clientX-ruler.getBoundingClientRect().left)/scale)));
+  return addDays(viewStart,index);
+ }
+ function bounds(e){
+  const r=sc.getBoundingClientRect(),top=ruler.getBoundingClientRect().bottom,left=r.left+timelineCorner();
+  return {
+   left:Math.max(left,Math.min(state.x,e.clientX)),right:Math.min(r.left+sc.clientWidth,Math.max(state.x,e.clientX)),
+   top:Math.max(top,Math.min(state.y,e.clientY)),bottom:Math.min(r.top+sc.clientHeight,Math.max(state.y,e.clientY))
+  };
+ }
+ sc.addEventListener('wheel',e=>{
+  if(!e.altKey)return;
+  e.preventDefault();
+  const dy=Math.max(-240,Math.min(240,e.deltaY*(e.deltaMode===1?16:1)));
+  zoomTo(scale*Math.exp(-dy*.0015),e.clientX);
+ },{passive:false});
+ sc.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.target.closest('.task-bar,.track-name,.ruler,.ruler-corner'))return;
+  if(e.clientX>=sc.getBoundingClientRect().left+sc.clientWidth||e.clientY>=sc.getBoundingClientRect().top+sc.clientHeight)return;
+  const box=e.shiftKey&&!!e.target.closest('.track-body');
+  state={id:e.pointerId,x:e.clientX,y:e.clientY,left:sc.scrollLeft,moved:false,box,dayClick:!!e.target.closest('.track-body')&&!box&&!e.ctrlKey&&!e.metaKey,additive:e.ctrlKey||e.metaKey,overlay:null};
+  if(box)e.preventDefault();
+  sc.setPointerCapture(e.pointerId);
+ });
+ sc.addEventListener('pointermove',e=>{
+  if(!state||state.id!==e.pointerId)return;
+  const dx=e.clientX-state.x,dy=e.clientY-state.y;
+  if(!state.moved&&(Math.abs(dx)>3||state.box&&Math.abs(dy)>3))state.moved=true;
+  if(!state.moved)return;
+  if(!state.box){sc.scrollLeft=state.left-dx;return}
+  if(!state.overlay){
+   state.overlay=document.createElement('div');
+   state.overlay.className='selection-box';document.body.append(state.overlay);
+  }
+  const {left,right,top,bottom}=bounds(e);
+  Object.assign(state.overlay.style,{left:left+'px',top:top+'px',width:Math.max(0,right-left)+'px',height:Math.max(0,bottom-top)+'px'});
+ });
+ function finish(e,cancel){
+  if(!state||state.id!==e.pointerId)return;
+  state.overlay?.remove();
+  if(!cancel&&state.box&&state.moved){
+   const {left,right,top,bottom}=bounds(e);
+   const ids=[...$('tracks').querySelectorAll('.task-bar')].filter(bar=>{
+    const r=bar.getBoundingClientRect();
+    return r.right>left&&r.left<right&&r.bottom>top&&r.top<bottom;
+   }).map(bar=>bar.dataset.id);
+   flushEdit();
+   if(!state.additive)batchSelection.clear();
+   else if(selection!==null)batchSelection.add(String(selection));
+   for(const id of ids)batchSelection.add(id);
+   selection=null;
+   if(batchSelection.size){prefs.detailsCollapsed=false;persistPrefs()}
+   updateTaskHighlight();renderDetails();
+  }else if(!cancel&&!state.moved){
+   flushEdit();clearTaskSelection();
+   if(state.dayClick)selectDate(dateAt(e));
+  }
+  state=null;
+ }
+ sc.addEventListener('pointerup',e=>finish(e,false));
+ sc.addEventListener('pointercancel',e=>finish(e,true));
+ ruler.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.shiftKey||e.ctrlKey||e.metaKey)return;
+  e.preventDefault();
+  rulerDrag=true;ruler.setPointerCapture(e.pointerId);
+  selectDate(dateAt(e));
+ });
+ ruler.addEventListener('pointermove',e=>{if(rulerDrag&&viewDate!==dateAt(e))selectDate(dateAt(e))});
+ ruler.addEventListener('pointerup',()=>rulerDrag=false);
+ ruler.addEventListener('pointercancel',()=>rulerDrag=false);
+}
 function init(){
  applyPrefs();localizeStatic();$('zoom-slider').value=scaleToSlider(scale);
  $('save').onclick=save;$('export-md').onclick=exportMarkdown;$('import').onclick=()=>$('file-input').click();
  $('file-input').onchange=e=>{askImport([...e.target.files]);e.target.value=''};
- $('new-project').onclick=()=>confirmAction(tr('新建工作区','New workspace'),tr('当前工作区会从页面中清空。若有未保存修改，请先导出 JSON。','The current workspace will be cleared from this page. Save a JSON backup first if you have unsaved changes.'),()=>{mutate(()=>{data=fresh(prefs.language);selection=null;viewDate=today();viewStart=addDays(viewDate,-7);viewEnd=addDays(viewDate,30);scale=52;$('zoom-slider').value=scaleToSlider(scale)});copiedTask=null});
+ $('new-project').onclick=()=>confirmAction(tr('新建工作区','New workspace'),tr('当前工作区会从页面中清空。若有未保存修改，请先导出 JSON。','The current workspace will be cleared from this page. Save a JSON backup first if you have unsaved changes.'),()=>{mutate(()=>{data=fresh(prefs.language);selection=null;batchSelection.clear();restoreView()});copiedTask=null});
  $('workspace-name').onfocus=()=>editingSnapshot=snapshot();
  $('workspace-name').oninput=e=>{data.projectName=e.target.value;setDirty();document.title=data.projectName+tr(' · 工作时间轴',' · Work Timeline')};
  $('workspace-name').onblur=()=>{if(!data.projectName.trim())data.projectName=tr('工作记录','Work Record');flushEdit()};
- $('add-phase').onclick=()=>showPhaseModal();$('add-task').onclick=showTaskModal;$('settings').onclick=showSettings;$('search').oninput=renderSearch;
- $('prev-day').onclick=$('journal-prev').onclick=()=>selectDate(addDays(viewDate,-1),true);
- $('next-day').onclick=$('journal-next').onclick=()=>selectDate(addDays(viewDate,1),true);
- $('jump-today').onclick=$('journal-today').onclick=()=>selectDate(today(),true);
- $('journal-date').onchange=$('axis-date').onchange=e=>selectDate(e.target.value,true);
+ $('add-phase').onclick=()=>showPhaseModal();$('add-task').onclick=()=>showTaskModal();$('continue-task').onclick=()=>showTaskModal(true);$('settings').onclick=showSettings;$('search').oninput=renderSearch;
+ $('timeline-view').onchange=e=>{data.viewState.mode=e.target.value;setDirty();renderTimeline()};
+ $('journal-lock').onclick=()=>{
+  flushEdit();
+  data.viewState.journalLock=data.viewState.journalLock?null:journalDate();
+  setDirty();renderJournal();
+ };
+ $('prev-day').onclick=()=>selectDate(addDays(viewDate,-1),true);
+ $('next-day').onclick=()=>selectDate(addDays(viewDate,1),true);
+ $('jump-today').onclick=()=>selectDate(today(),true);
+ $('axis-date').onchange=e=>selectDate(e.target.value,true);
+ $('journal-prev').onclick=()=>selectDate(addDays(journalDate(),-1),true,true);
+ $('journal-next').onclick=()=>selectDate(addDays(journalDate(),1),true,true);
+ $('journal-today').onclick=()=>selectDate(today(),true,true);
+ $('journal-date').onchange=e=>selectDate(e.target.value,true,true);
  $('zoom-slider').oninput=e=>zoomTo(sliderToScale(e.target.value));$('zoom-in').onclick=()=>stepZoom(1);$('zoom-out').onclick=()=>stepZoom(-1);$('set-range').onclick=setViewRange;
  $('copy-yesterday').onclick=()=>{
-  const previous=getLog(addDays(viewDate,-1)).plans.filter(x=>x.text.trim());if(!previous.length){notify(tr('昨天没有可载入的明日计划','No plan from yesterday to copy'));return}
-  mutate(()=>{const current=ensureLog(viewDate),known=new Set(current.completed.map(x=>x.text));for(const plan of previous)if(!known.has(plan.text)){current.completed.push({id:uid(),text:plan.text,updatedAt:stamp()});known.add(plan.text)}current.updatedAt=stamp()});notify(tr('已载入昨日计划','Copied yesterday’s plan'))
+  const date=journalDate(),previous=getLog(addDays(date,-1)).plans.filter(x=>x.text.trim());if(!previous.length){notify(tr('昨天没有可载入的明日计划','No plan from yesterday to copy'));return}
+  mutate(()=>{const current=ensureLog(date),known=new Set(current.completed.map(x=>x.text));for(const plan of previous)if(!known.has(plan.text)){current.completed.push({id:uid(),text:plan.text,updatedAt:stamp()});known.add(plan.text)}current.updatedAt=stamp()});notify(tr('已载入昨日计划','Copied yesterday’s plan'))
  };
  $('journal-toggle').onclick=()=>{prefs.journalCollapsed=!prefs.journalCollapsed;persistPrefs();renderTimeline()};
  $('related-toggle').onclick=()=>{prefs.relatedCollapsed=!prefs.relatedCollapsed;persistPrefs()};
  $('detail-toggle').onclick=()=>{prefs.detailsCollapsed=!prefs.detailsCollapsed;persistPrefs();renderTimeline()};
- $('modal-cover').onclick=e=>{if(e.target===$('modal-cover'))closeModal()};
+ $('modal-cover').onclick=e=>{if(e.target===$('modal-cover')&&!e.currentTarget.classList.contains('protected-close'))closeModal()};
  splitter($('split-h'),'x');splitter($('split-v'),'y');setupPan();
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('search-results').classList.add('hidden')}const taskShortcutReady=!editingText(e.target)&&$('modal-cover').classList.contains('hidden');if(e.key==='Delete'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&taskShortcutReady&&confirmDeleteTask(selection)){e.preventDefault();return}if((e.ctrlKey||e.metaKey)&&!e.altKey){const key=e.key.toLowerCase();if((key==='c'||key==='v')&&!e.shiftKey&&taskShortcutReady){if((key==='c'?copySelectedTask():pasteCopiedTask())){e.preventDefault();return}}if(key==='s'){e.preventDefault();save()}else if(key==='f'){e.preventDefault();$('search').focus();$('search').select()}else if(key==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(key==='y'){e.preventDefault();redo()}}});
+ document.addEventListener('keydown',e=>{if($('modal-cover').classList.contains('protected-close')){
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s')e.preventDefault();
+  return;
+ }if(e.key==='Escape'){const modalOpen=!$('modal-cover').classList.contains('hidden');closeModal();$('search-results').classList.add('hidden');if(!modalOpen&&!editingText(e.target))clearTaskSelection();}const taskShortcutReady=!editingText(e.target)&&$('modal-cover').classList.contains('hidden');if(e.key==='Delete'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&taskShortcutReady&&confirmDeleteTask(selection)){e.preventDefault();return}if((e.ctrlKey||e.metaKey)&&!e.altKey){const key=e.key.toLowerCase();if((key==='c'||key==='v')&&!e.shiftKey&&taskShortcutReady){if((key==='c'?copySelectedTask():pasteCopiedTask())){e.preventDefault();return}}if(key==='s'){e.preventDefault();save()}else if(key==='f'){e.preventDefault();$('search').focus();$('search').select()}else if(key==='z'&&$('modal-cover').classList.contains('hidden')){e.preventDefault();e.shiftKey?redo():undo()}else if(key==='y'&&$('modal-cover').classList.contains('hidden')){e.preventDefault();redo()}}});
  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
  window.addEventListener('resize',()=>renderTimeline());render();requestAnimationFrame(()=>centerDate(viewDate))
 }
